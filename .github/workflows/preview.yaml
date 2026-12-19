@@ -65,7 +65,8 @@ jobs:
   test_e2e:
     timeout-minutes: 60
     needs: build_site
-    runs-on: ubuntu-latest
+    # Playwright 1.44.1 needs Jammy's browser dependencies.
+    runs-on: ubuntu-22.04
     steps:
     - uses: actions/checkout@v4
 

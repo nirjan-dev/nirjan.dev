@@ -24,12 +24,12 @@ export async function GET(context: any) {
     items: blog.map((post) => ({
       title: post.data.title,
       description: post.data.excerpt,
-      link: `https://nirjan.dev/blog/${post.slug}/`,
+      link: `https://nirjan.dev/blog/${post.id}/`,
       pubDate: post.data.publishDate,
       categories: post.data.tags,
       author: "Nirjan Khadka",
       trailingSlash: false,
-      content: sanitizeHtml(parser.render(post.body), {
+      content: sanitizeHtml(parser.render(post.body!), {
         allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img"]),
       }),
     })),

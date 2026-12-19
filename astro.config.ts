@@ -1,5 +1,5 @@
 import { defineConfig } from "astro/config";
-import tailwind from "@astrojs/tailwind";
+import { unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
 import icon from "astro-icon";
 
@@ -23,11 +23,11 @@ const prettyCodeOptions: Options = {
 export default defineConfig({
   site: "https://nirjan.dev",
   trailingSlash: "never",
+  compressHTML: true,
   devToolbar: {
     enabled: false,
   },
   integrations: [
-    tailwind(),
     mdx(),
     icon(),
     sitemap({
@@ -38,6 +38,8 @@ export default defineConfig({
   ],
   markdown: {
     syntaxHighlight: false,
-    rehypePlugins: [[rehypePrettyCode, prettyCodeOptions]],
+    processor: unified({
+      rehypePlugins: [[rehypePrettyCode, prettyCodeOptions]],
+    }),
   },
 });

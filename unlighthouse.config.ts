@@ -3,6 +3,8 @@ import { defineConfig } from "unlighthouse";
 
 export default defineConfig({
   cache: false,
+  // Keep simultaneous Chrome audits from competing for the CI runner's CPU.
+  puppeteerClusterOptions: process.env.CI ? { maxConcurrency: 1 } : {},
   scanner: {
     samples: 2,
     device: "desktop",

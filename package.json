@@ -58,6 +58,11 @@
       "css-what@7": "8.1.0"
     },
     "packageExtensions": {
+      "@rehype-pretty/transformers@0.13.2": {
+        "peerDependencies": {
+          "shiki": "^4.0.0"
+        }
+      },
       "@unlighthouse/client@0.19.2": {
         "dependencies": {
           "tailwindcss": "^4.3.5"

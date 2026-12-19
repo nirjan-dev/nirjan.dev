@@ -1,24 +1,29 @@
 ---
 import type { GetStaticPaths } from "astro";
-import { getCollection } from "astro:content";
+import { getCollection, render } from "astro:content";
 import Prose from "~/components/Prose.astro";
 import TableOfContents from "~/components/TableOfContents.astro";
 import PageLayout from "~/layouts/PageLayout.astro";
 import { personSchema } from "~/utils/personSchema";
 
 export const getStaticPaths = (async () => {
-  const blogPosts = await getCollection("blog", ({ data }) => {
+  const blogPosts = await getCollection("blog", ({ id, data }) => {
+    // Astro resolves image metadata after schema validation, including for drafts.
+    if (data.ogImage.width < 1600 || data.ogImage.format !== "png") {
+      throw new Error(`${id}: Image must be at least 1600px wide and in PNG format`);
+    }
     return data.isDraft !== true;
   });
 
   return blogPosts.map((post) => ({
-    params: { slug: post.slug },
+    params: { slug: post.id },
     props: { post },
   }));
 }) satisfies GetStaticPaths;
 
 const { post } = Astro.props;
-const { Content, headings } = await post.render();
+const { Content, headings } = await render(post);
+const postUrl = `https://nirjan.dev/blog/${post.id}`;
 
 const relatedPosts = await getRelatedPosts(post.data.tags);
 
@@ -27,7 +32,7 @@ async function getRelatedPosts(tags: string[]) {
     return data.isDraft !== true;
   });
   const relatedPosts = blogPosts
-    .filter((p) => p.slug !== post.slug)
+    .filter((p) => p.id !== post.id)
     .filter((p) => p.data.tags.some((t) => tags.includes(t)))
     .sort(
       (a, b) =>
@@ -61,20 +66,20 @@ function getISODate(date: Date) {
   seo={{
     title: post.data.seoTitle ?? post.data.title,
     description: post.data.seoDescription ?? post.data.excerpt,
-    canonical: "https://nirjan.dev/blog/" + post.slug,
+    canonical: postUrl,
     openGraph: {
       basic: {
         title: post.data.seoTitle ?? post.data.title,
         type: "website",
         image: post.data.ogImage.src,
-        url: "https://nirjan.dev/blog/" + post.slug,
+        url: postUrl,
       },
     },
   }}
   schemaGraphItems={[
     {
       "@type": "BlogPosting",
-      url: "https://nirjan.dev/blog/" + post.slug,
+      url: postUrl,
       name: post.data.title,
       description: post.data.seoDescription ?? post.data.excerpt,
       inLanguage: "en-US",
@@ -142,7 +147,7 @@ function getISODate(date: Date) {
             <ol class="list-decimal pl-4">
               {relatedPosts.map((relatedPost) => (
                 <li class="mb-2">
-                  <a href={`/blog/${relatedPost.slug}`}>
+                  <a href={`/blog/${relatedPost.id}`}>
                     <h3 class="text-lg font-bold pl-2 inline">
                       {relatedPost.data.title}
                     </h3>
@@ -177,9 +182,9 @@ function getISODate(date: Date) {
         <script
           is:inline
           src="https://utteranc.es/client.js"
-          repo="nirjan-dev/site-comments"
-          issue-term="pathname"
-          theme="github-dark"
+          data-repo="nirjan-dev/site-comments"
+          data-issue-term="pathname"
+          data-theme="github-dark"
           crossorigin="anonymous"
           async></script>
       </div>

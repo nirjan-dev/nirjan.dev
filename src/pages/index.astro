@@ -1,13 +1,12 @@
 ---
-import { getEntry } from "astro:content";
-import { getEntries } from "astro:content";
+import { getEntries, getEntry } from "astro:content";
 import PageLayout from "~/layouts/PageLayout.astro";
 
-let featuredPostsCollection = await getEntry("featured", "index");
-
-let featuredPosts = await getEntries(
-  featuredPostsCollection.data.featuredPosts
-);
+const featuredPostsCollection = await getEntry("featured", "index");
+if (!featuredPostsCollection) {
+  throw new Error("Missing featured posts index");
+}
+const featuredPosts = await getEntries(featuredPostsCollection.data.featuredPosts);
 ---
 
 <PageLayout
@@ -75,7 +74,7 @@ let featuredPosts = await getEntries(
           <li>
             <div class="py-6 px-8 bg-background-950 shadow-lg shadow-background-950/20 grid gap-2 rounded-lg h-full">
               <h3 class="text-xl font-bold">
-                <a href={`/blog/${post.slug}`}>{post.data.title}</a>
+                <a href={`/blog/${post.id}`}>{post.data.title}</a>
               </h3>
               <p>{post.data.excerpt}</p>
               <p>{new Date(post.data.publishDate).toLocaleDateString()}</p>

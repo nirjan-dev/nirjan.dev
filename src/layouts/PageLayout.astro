@@ -1,11 +1,12 @@
 ---
+import "tailwindcss/tailwind.css";
 import Header from "~/components/Header.astro";
 import "@fontsource-variable/nunito";
 import { SEO, type SEOProps } from "astro-seo";
 import type { Thing } from "schema-dts";
 import { Schema } from "astro-seo-schema";
 import Footer from "~/components/Footer.astro";
-import { ViewTransitions } from "astro:transitions";
+import { ClientRouter } from "astro:transitions";
 
 interface Props {
   seo?: SEOProps;
@@ -52,7 +53,7 @@ const { seo, schemaGraphItems } = Astro.props;
       }}
     />
 
-    <ViewTransitions />
+    <ClientRouter />
   </head>
   <body class="bg-background-800 text-copy-400 flex flex-col min-h-svh">
     <Header />

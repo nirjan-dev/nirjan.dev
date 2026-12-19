@@ -23,7 +23,7 @@ export async function GET() {
 
   blogPosts.forEach((post) => {
     postSitemaps.push({
-      loc: `https://nirjan.dev/blog/${post.slug}`,
+      loc: `https://nirjan.dev/blog/${post.id}`,
       lastmod: new Date(
         post.data.updateDate ?? post.data.publishDate
       ).toISOString(),

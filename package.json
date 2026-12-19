@@ -43,7 +43,7 @@
     "@axe-core/playwright": "^4.9.1",
     "@iconify-json/line-md": "^1.2.13",
     "@iconify-json/mdi": "^1.1.67",
-    "@playwright/test": "^1.44.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/forms": "^0.5.7",
     "@tailwindcss/typography": "^0.5.13",
     "@types/headroom.js": "^0.12.4",

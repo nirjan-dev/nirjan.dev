@@ -3,6 +3,8 @@ name: Check
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -28,3 +30,10 @@ jobs:
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm test:e2e
+      - name: Check performance budgets against this build
+        run: |
+          pnpm preview --host 127.0.0.1 &
+          trap 'kill "$!"' EXIT
+          site=http://127.0.0.1:4321
+          curl --fail --silent --show-error --retry-connrefused --retry 10 --retry-delay 1 "$site" -o /dev/null
+          pnpm exec unlighthouse-ci --site "$site" --build-static

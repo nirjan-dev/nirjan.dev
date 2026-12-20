@@ -1,0 +1,83 @@
+---
+import PageLayout from "~/layouts/PageLayout.astro";
+import WritingDates from "~/components/WritingDates.astro";
+import { personSchema } from "~/utils/personSchema";
+import { getWriting, sectionNames, writingSEO, type Section, type Writing } from "~/utils/writing";
+
+interface Props {
+  section: Section;
+  tag?: string;
+  posts?: Writing[];
+}
+
+const { section, tag } = Astro.props;
+const posts = Astro.props.posts ?? (await getWriting()).filter((post) => post.collection === section);
+const tags = tag ? [] : [...new Set(posts.flatMap(({ data }) => data.tags))].sort();
+const name = sectionNames[section];
+const intro = {
+  blog: "Longer posts on software development, from debugging JavaScript to making the web more accessible, and my yearly reviews.",
+  notes: "Short tips, discoveries and things I learned while writing software.",
+  learning: "Notes and explanations I revisit as I learn more about a topic.",
+}[section];
+const heading = tag ? `All ${section === "blog" ? "posts" : "notes"} tagged with "${tag}"` :
+  section === "blog" ? "Welcome to Nirjan's blog" : name;
+const seo = writingSEO(
+  tag ? `/${section}/tags/${tag}` : `/${section}`,
+  tag ? `#${tag} · ${name} | Nirjan Khadka` : section === "blog" ? "Nirjan's Coding & Tech Blog" : `${name} | Nirjan Khadka`,
+  tag ? `Writing about ${tag} in the ${name} section of Nirjan Khadka’s site.` : intro
+);
+const lastModified = posts.reduce((latest, { data }) =>
+  Math.max(latest, (data.updateDate ?? data.publishDate).getTime()), -Infinity);
+---
+
+<PageLayout
+  seo={seo}
+  schemaGraphItems={[
+    {
+      "@type": section === "blog" && !tag ? "Blog" : "CollectionPage",
+      url: seo.canonical,
+      name: seo.title,
+      description: seo.description,
+      inLanguage: "en-US",
+      dateModified: posts.length ? new Date(lastModified).toISOString() : undefined,
+      author: personSchema,
+    },
+  ]}
+>
+  <div class="max-w-prose mx-auto py-6 [overflow-wrap:anywhere]">
+    <div class="text-center grid gap-4 mb-8">
+      <h1 class="text-3xl md:text-4xl font-bold">{heading}</h1>
+      {!tag && <p class="text-lg">{intro}</p>}
+      <div class="flex flex-wrap justify-center gap-x-5 gap-y-2 font-bold">
+        {tag && <a href={`/${section}`}>{section === "blog" ? "View all posts" : `Back to ${name}`}</a>}
+        <a href={`/${section}/rss.xml`}>{name} RSS</a>
+        <a href="/rss.xml">All writing RSS</a>
+      </div>
+      {tags.length > 0 && (
+        <ul aria-label="Topics" class="flex flex-wrap justify-center gap-2">
+          {tags.map((topic) => (
+            <li><a class="uppercase px-1 rounded" href={`/${section}/tags/${topic}`}>#{topic}</a></li>
+          ))}
+        </ul>
+      )}
+    </div>
+    {posts.length ? (
+      <section>
+        <h2 class="text-2xl font-bold mb-4">{section === "blog" ? "All Posts" : "All notes"}</h2>
+        <ul class="grid gap-6">
+          {posts.map(({ id, data }) => (
+            <li class="grid gap-1">
+              <h3 class="text-xl font-bold"><a href={`/${section}/${id}`}>{data.title}</a></h3>
+              <WritingDates publishDate={data.publishDate} updateDate={data.updateDate} />
+              <p>{data.excerpt}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ) : (
+      <p class="rounded-lg bg-background-600 p-5 text-center [&_a]:underline">
+        Nothing published here yet. {section !== "blog" && <a href="/blog">Browse the blog</a>}
+      </p>
+    )}
+  </div>
+</PageLayout>

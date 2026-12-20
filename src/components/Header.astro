@@ -7,3 +7,9 @@ import SkipLinks from "~/components/SkipLinks.astro";
   <SkipLinks />
   <Navigation />
 </header>
+
+<style>
+  header :global(#skip-link:focus) {
+    @apply fixed z-[60] bg-background-950 text-copy-50;
+  }
+</style>

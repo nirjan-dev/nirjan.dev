@@ -6,7 +6,8 @@ const featuredPostsCollection = await getEntry("featured", "index");
 if (!featuredPostsCollection) {
   throw new Error("Missing featured posts index");
 }
-const featuredPosts = await getEntries(featuredPostsCollection.data.featuredPosts);
+const featuredPosts = (await getEntries(featuredPostsCollection.data.featuredPosts))
+  .filter((post) => !post.data.isDraft);
 ---
 
 <PageLayout
@@ -63,26 +64,34 @@ const featuredPosts = await getEntries(featuredPostsCollection.data.featuredPost
         </p>
       </li>
     </ul>
-    <a href="/about" class="inline-block py-2">More about my work and approach</a>
+    <div class="flex flex-wrap gap-x-6">
+      <a href="/about" class="inline-block py-2">More about my work and approach</a>
+      <a href="/projects" class="inline-block py-2">Personal projects</a>
+    </div>
   </section>
 
-  <section class="py-12 lg:py-20 pb-6 lg:pb-12">
-    <h2 class="text-2xl font-bold mb-3">Featured Posts</h2>
-    <ul class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 py-4 mb-4">
-      {
-        featuredPosts.map((post) => (
-          <li>
-            <div class="py-6 px-8 bg-background-950 shadow-lg shadow-background-950/20 grid gap-2 rounded-lg h-full">
-              <h3 class="text-xl font-bold">
+  <section class="pt-8 pb-6 lg:pb-12" aria-labelledby="writing">
+    <h2 id="writing" class="text-2xl font-bold mb-3">Writing</h2>
+    <p class="text-lg max-w-prose mb-8 [&_a]:underline">
+      Browse the <a href="/blog">blog</a>, read shorter <a href="/notes">notes</a>
+      or explore <a href="/learning">what I'm learning</a>.
+    </p>
+    {featuredPosts.length > 0 && (
+      <>
+        <h3 class="text-xl font-bold mb-3">Featured Posts</h3>
+        <ul class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 py-4 mb-4">
+          {featuredPosts.map((post) => (
+            <li class="py-6 px-8 bg-background-950 shadow-lg shadow-background-950/20 grid gap-2 rounded-lg h-full">
+              <h4 class="text-xl font-bold">
                 <a href={`/blog/${post.id}`}>{post.data.title}</a>
-              </h3>
+              </h4>
               <p>{post.data.excerpt}</p>
               <p>{new Date(post.data.publishDate).toLocaleDateString()}</p>
-            </div>
-          </li>
-        ))
-      }
-    </ul>
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
     <a
       href="/blog"
       class="inline-block py-4 font-semibold border-4 focus:text-copy-50 focus:bg-primary-600 hover:text-copy-50 hover:bg-primary-600 transition-colors border-primary-700 px-6 rounded-md text-copy-300"

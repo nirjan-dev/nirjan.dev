@@ -1,0 +1,9 @@
+---
+import type { GetStaticPaths } from "astro";
+import WritingArticle from "~/components/WritingArticle.astro";
+import { articlePaths } from "~/utils/writing";
+
+export const getStaticPaths = (() => articlePaths("notes")) satisfies GetStaticPaths;
+---
+
+<WritingArticle {...Astro.props} />

@@ -1,14 +1,15 @@
 ---
 import { Icon } from "astro-icon/components";
+import SiteLinks from "~/components/SiteLinks.astro";
 
 const socialLinks = [
   {
-    name: "Github",
+    name: "GitHub",
     url: "https://github.com/nirjan-dev",
     icon: "mdi:github",
   },
   {
-    name: "Twitter",
+    name: "Bluesky",
     url: "https://bsky.app/profile/nirjan.dev",
     icon: "line-md:bluesky-filled",
   },
@@ -27,6 +28,9 @@ const socialLinks = [
 
 <footer class="bg-primary-950 mt-8 text-copy-300 py-4 md:py-6 px-2">
   <div class="container mx-auto text-center">
+    <nav aria-label="Footer">
+      <SiteLinks footer />
+    </nav>
     <ul class="flex items-center justify-center">
       {
         socialLinks.map((link) => (

@@ -1,0 +1,36 @@
+---
+interface Props {
+  footer?: boolean;
+  mobile?: boolean;
+}
+
+const { footer, mobile } = Astro.props;
+const items = [
+  { name: "Home", url: "/" },
+  { name: "Blog", url: "/blog" },
+  { name: "Notes", url: "/notes" },
+  { name: "Learning", url: "/learning" },
+  { name: "Projects", url: "/projects" },
+  { name: "About", url: "/about" },
+  { name: "Contact", url: "/contact" },
+];
+---
+
+<ul class:list={[
+  "flex",
+  mobile ? "flex-col" : "flex-wrap items-center justify-center gap-x-4 lg:gap-x-8",
+]}>
+  {items.map(({ name, url }) => (
+    <li>
+      <a
+        class:list={[
+          "block py-2.5 font-bold text-primary-300 hover:text-copy-50 focus:text-copy-50 aria-[current=page]:underline underline-offset-4",
+          !footer && "lg:text-lg",
+          mobile && "px-6",
+        ]}
+        href={url}
+        aria-current={Astro.url.pathname === url ? "page" : undefined}
+      >{name}</a>
+    </li>
+  ))}
+</ul>

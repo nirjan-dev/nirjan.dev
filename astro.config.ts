@@ -30,11 +30,7 @@ export default defineConfig({
   integrations: [
     mdx(),
     icon(),
-    sitemap({
-      filter: (page) => {
-        return !page.startsWith("https://nirjan.dev/blog/");
-      },
-    }),
+    sitemap(),
   ],
   markdown: {
     syntaxHighlight: false,

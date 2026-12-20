@@ -2,25 +2,7 @@
 import { Icon } from "astro-icon/components";
 import { Image } from "astro:assets";
 import logo from "~/assets/img/logo.svg";
-
-const meunuItems = [
-  {
-    name: "Home",
-    url: "/",
-  },
-  {
-    name: "Blog",
-    url: "/blog",
-  },
-  {
-    name: "Contact",
-    url: "/contact",
-  },
-  {
-    name: "About",
-    url: "/about",
-  },
-];
+import SiteLinks from "~/components/SiteLinks.astro";
 ---
 
 <div class="py-4 md:hidden flex justify-center">
@@ -28,43 +10,23 @@ const meunuItems = [
 </div>
 
 <div class="headroom-selector">
-  <div class="container justify-between mx-auto py-6 px-4 hidden md:flex">
+  <div class="container items-center justify-between gap-4 mx-auto py-4 px-4 hidden md:flex">
     <Image loading="eager" height={30} src={logo} alt="Nirjan's site logo" />
-    <nav>
-      <ul class="flex gap-8 md:gap-10">
-        {
-          meunuItems.map((item) => (
-            <li>
-              <a class="text-primary-300 font-bold md:text-lg" href={item.url}>
-                {item.name}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+    <nav aria-label="Primary">
+      <SiteLinks />
     </nav>
   </div>
 
   <div popover id="menu-popover" class="md:hidden">
-    <nav>
-      <ul class="flex flex-col gap-8 md:gap-10">
-        {
-          meunuItems.map((item) => (
-            <li>
-              <a class="text-primary-300 font-bold md:text-lg" href={item.url}>
-                {item.name}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+    <nav aria-label="Primary">
+      <SiteLinks mobile />
     </nav>
   </div>
 
-  <div class="flex justify-end mb-16 mr-10 md:hidden">
+  <div class="flex justify-end mb-6 mr-6 md:hidden">
     <button
       popovertarget="menu-popover"
-      class="bg-primary-800 rounded-full p-3 shadow-lg shadow-primary-800/50"
+      class="pointer-events-auto bg-primary-800 rounded-full p-3 shadow-lg shadow-primary-800/50"
     >
       <span class="sr-only">Menu</span>
       <Icon name="mdi:dots-horizontal" class="open-menu-icon w-6 h-6" />
@@ -76,22 +38,24 @@ const meunuItems = [
 <script>
   import Headroom from "headroom.js";
 
-  const headroomElement = document.querySelector(".headroom-selector");
+  document.addEventListener("astro:page-load", () => {
+    const element = document.querySelector<HTMLElement>(".headroom-selector");
+    if (!element) return;
 
-  if (headroomElement) {
-    const headroom = new Headroom(headroomElement);
+    const headroom = new Headroom(element);
     headroom.init();
-  }
+    document.addEventListener("astro:before-swap", () => headroom.destroy(), { once: true });
+  });
 </script>
 
 <style>
   .headroom-selector {
-    @apply md:bg-background-950 will-change-transform transition-transform shadow-lg fixed md:top-0 md:bottom-auto bottom-0 z-50 left-0 w-full;
+    @apply pointer-events-none md:pointer-events-auto md:bg-background-950 will-change-transform motion-safe:transition-transform md:shadow-lg fixed md:top-0 md:bottom-auto bottom-0 z-50 left-0 w-full;
   }
   .headroom--pinned {
     @apply translate-y-0;
   }
-  .headroom--unpinned {
+  .headroom--unpinned:not(:focus-within):not(:has(:popover-open)) {
     @apply translate-y-full md:-translate-y-full;
   }
 
@@ -116,17 +80,13 @@ const meunuItems = [
   }
 
   [popover] {
-    @apply px-6 py-12 min-w-[50%]  to-background-500 bg-background-900 rounded-3xl shadow-xl shadow-background-600/20 inset-[unset] right-4 bottom-32;
+    @apply pointer-events-auto py-3 min-w-[50%] bg-background-900 rounded-3xl shadow-xl shadow-background-600/20 inset-[unset] right-4 bottom-20 overflow-y-auto;
+    max-height: calc(100dvh - 6rem);
   }
 
-  [popover]:popover-open {
-    @apply flex items-center justify-center;
-  }
-
-  /* animating the popover */
-
-  [popover]:popover-open {
-    animation: flip-in-hor-bottom 250ms cubic-bezier(0.25, 0.46, 0.45, 0.94)
-      both;
+  @media (prefers-reduced-motion: no-preference) {
+    [popover]:popover-open {
+      animation: flip-in-hor-bottom 250ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+    }
   }
 </style>

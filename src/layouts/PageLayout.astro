@@ -7,6 +7,7 @@ import type { Thing } from "schema-dts";
 import { Schema } from "astro-seo-schema";
 import Footer from "~/components/Footer.astro";
 import { ClientRouter } from "astro:transitions";
+import { sections } from "~/utils/writing";
 
 interface Props {
   seo?: SEOProps;
@@ -14,6 +15,7 @@ interface Props {
 }
 
 const { seo, schemaGraphItems } = Astro.props;
+const section = sections.find((name) => name === Astro.url.pathname.split("/")[1]);
 ---
 
 <html lang="en">
@@ -26,9 +28,17 @@ const { seo, schemaGraphItems } = Astro.props;
     <link
       rel="alternate"
       type="application/rss+xml"
-      title="Nirjan's Blog"
-      href={new URL("rss.xml", Astro.site)}
+      title="Nirjan's writing"
+      href={new URL("/rss.xml", Astro.site)}
     />
+    {section && (
+      <link
+        rel="alternate"
+        type="application/rss+xml"
+        title={`Nirjan's ${section}`}
+        href={new URL(`/${section}/rss.xml`, Astro.site)}
+      />
+    )}
     <meta
       http-equiv="Content-Security-Policy"
       content="connect-src 'self' *.telemetrydeck.com *.web3forms.com; img-src 'self' data: ;  style-src-attr 'unsafe-inline' 'self'; style-src-elem 'unsafe-inline' 'self'; script-src 'unsafe-inline' 'self' https://utteranc.es *.telemetrydeck.com ; frame-src https://utteranc.es ; default-src 'self';"

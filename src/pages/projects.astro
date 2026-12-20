@@ -1,0 +1,27 @@
+---
+import ProjectList from "~/components/ProjectList.astro";
+import Prose from "~/components/Prose.astro";
+import PageLayout from "~/layouts/PageLayout.astro";
+
+const title = "Projects | Nirjan Khadka";
+const canonical = "https://nirjan.dev/projects";
+---
+
+<PageLayout
+  seo={{
+    title,
+    description: "Personal software projects by Nirjan Khadka, from a remote job board and screen recorder to video chat, server monitoring and a local-first period tracker.",
+    canonical,
+    openGraph: {
+      basic: { title, type: "website", image: "https://nirjan.dev/images/site-og.png", url: canonical },
+    },
+  }}
+>
+  <div class="max-w-prose mx-auto py-6 px-3 lg:text-lg">
+    <Prose>
+      <h1>Projects</h1>
+      <ProjectList />
+      <p>Read more <a href="/about">about my work</a>.</p>
+    </Prose>
+  </div>
+</PageLayout>

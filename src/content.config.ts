@@ -1,7 +1,9 @@
-import { defineCollection, reference, z } from "astro:content";
+import { defineCollection, reference } from "astro:content";
+import { glob } from "astro/loaders";
+import { z } from "astro/zod";
 
 const blogCollection = defineCollection({
-  type: "content",
+  loader: glob({ base: "./src/content/blog", pattern: "**/*.{md,mdx}" }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
@@ -35,12 +37,7 @@ const blogCollection = defineCollection({
           alt: z.string(),
         })
         .optional(),
-      ogImage: image().refine(
-        (img) => img.width >= 1600 && img.format === "png",
-        {
-          message: "Image must be at least 1600px wide and in PNG format",
-        }
-      ),
+      ogImage: image(),
       isDraft: z.boolean().optional(),
       publishDate: z.string().transform((val) => new Date(val)),
       updateDate: z
@@ -52,7 +49,7 @@ const blogCollection = defineCollection({
 });
 
 const featuredPosts = defineCollection({
-  type: "content",
+  loader: glob({ base: "./src/content/featured", pattern: "**/*.{md,mdx}" }),
   schema: z.object({
     featuredPosts: z.array(reference("blog")),
   }),

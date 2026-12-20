@@ -1,7 +1,7 @@
 /// <reference types="unlighthouse" />
-import { defineConfig } from "unlighthouse";
+import { defineUnlighthouseConfig } from "unlighthouse/config";
 
-export default defineConfig({
+export default defineUnlighthouseConfig({
   cache: false,
   // Keep simultaneous Chrome audits from competing for the CI runner's CPU.
   puppeteerClusterOptions: process.env.CI ? { maxConcurrency: 1 } : {},

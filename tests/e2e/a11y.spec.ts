@@ -34,6 +34,15 @@ test("blog page has no accessibility issues", async ({ page }) => {
   expect(accessibilityScanResults.violations).toEqual([]);
 });
 
+for (const path of ["/notes", "/learning", "/projects"]) {
+  test(`${path} has no accessibility issues`, async ({ page }) => {
+    const response = await page.goto(path);
+    expect(response?.ok()).toBe(true);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations).toEqual([]);
+  });
+}
+
 test("blog post page has no accessibility issues", async ({ page }) => {
   await page.goto(
     "/blog/the-best-tech-stack-for-2024-self-hosting-and-3-years-at-gfinity-2023-review"

@@ -1,0 +1,9 @@
+---
+import type { GetStaticPaths } from "astro";
+import WritingIndex from "~/components/WritingIndex.astro";
+import { tagPaths } from "~/utils/writing";
+
+export const getStaticPaths = (() => tagPaths("notes")) satisfies GetStaticPaths;
+---
+
+<WritingIndex section="notes" {...Astro.props} />

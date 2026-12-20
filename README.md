@@ -1,6 +1,6 @@
 # nirjan.dev
 
-Nirjan Khadka's personal website and software development blog, built with Astro 4, MDX and Tailwind CSS. The profile focuses on backend and full-stack engineering while keeping the existing frontend writing and personal interests.
+Nirjan Khadka's personal website and software development blog, built with Astro 7, Markdown, MDX and Tailwind CSS. The profile focuses on backend and full-stack engineering while keeping the existing frontend writing and personal interests.
 
 ## Local setup
 
@@ -28,12 +28,17 @@ The development server runs at `http://localhost:4321`.
 - `src/layouts/PageLayout.astro`: shared layout and website schema.
 - `src/pages/blog.astro` and `src/pages/blog/tags/[...tag].astro`: blog listing metadata and navigation.
 - `src/content/blog/`: historical MDX articles and their assets. Profile updates should not rewrite historical posts.
+- `src/content/{blog,notes,learning}/`: approved articles only. A nested path such as `learning/databases/sqlite/indexes.md` maps to `/learning/databases/sqlite/indexes`. Keep private drafts and review builds out of this repository, including branches.
+- Writing frontmatter: `title`, `excerpt`, `tags` (an array), `publishDate` (quoted ISO date), optional `updateDate`, `series`, `source`, `seoTitle`, `seoDescription` and `ogImage`. The site image is the fallback. Assets referenced under `/media/writing/` belong in `public/media/writing/`.
+- `/rss.xml` combines public writing. `/blog/rss.xml`, `/notes/rss.xml` and `/learning/rss.xml` are section feeds.
 - `src/content/featured/`: homepage featured-post selection.
 - `public/`: static assets; `astro.config.ts` sets the canonical site to `https://nirjan.dev`.
 
 Keep experience claims scoped to the actual work: 7+ years refers to overall software development, not time using Go or any cloud provider. Do not present AWS coursework as production experience.
 
 ## Deployment
+
+Cloudflare Pages can serve the same static build: use Node 24, `PNPM_VERSION=9.15.9`, `pnpm build` and output directory `dist`. `public/_headers` carries the response headers. Keep branch previews disabled and deploy only approved content. Do not change DNS or remove the Vercel project until production routing and rollback have been reviewed.
 
 Production publishing uses Vercel's native GitHub integration: pushes to `main` deploy to `nkwebdevs-projects/nirjan-dev`, with `nirjan.dev` assigned to production. The project and `package.json` both use Node.js 24.x. Check the Vercel deployment for the pushed commit and then the public site; a successful local build is not deployment proof. `vercel.json` supplies response headers.
 

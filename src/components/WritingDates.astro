@@ -1,0 +1,16 @@
+---
+interface Props {
+  publishDate: Date;
+  updateDate?: Date;
+}
+
+const { publishDate, updateDate } = Astro.props;
+const format = (date: Date) => date.toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" });
+---
+
+<p>
+  Published <time datetime={publishDate.toISOString()}>{format(publishDate)}</time>
+  {updateDate && (
+    <span> · Last updated <time datetime={updateDate.toISOString()}>{format(updateDate)}</time></span>
+  )}
+</p>

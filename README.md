@@ -28,13 +28,21 @@ The development server runs at `http://localhost:4321`.
 - `src/layouts/PageLayout.astro`: shared layout and website schema.
 - `src/pages/blog.astro` and `src/pages/blog/tags/[...tag].astro`: blog listing metadata and navigation.
 - `src/content/blog/`: historical MDX articles and their assets. Profile updates should not rewrite historical posts.
-- `src/content/{blog,notes,learning}/`: approved articles only. A nested path such as `learning/databases/sqlite/indexes.md` maps to `/learning/databases/sqlite/indexes`. Keep private drafts and review builds out of this repository, including branches.
+- `src/content/{blog,notes,learning}/`: public writing. A nested path such as `learning/databases/sqlite/indexes.md` maps to `/learning/databases/sqlite/indexes`. Keep private drafts out of this repository, including branches.
 - Writing frontmatter: `title`, `excerpt`, `tags` (an array), `publishDate` (quoted ISO date), optional `updateDate`, `series`, `source`, `seoTitle`, `seoDescription` and `ogImage`. The site image is the fallback. Assets referenced under `/media/writing/` belong in `public/media/writing/`.
 - `/rss.xml` combines public writing. `/blog/rss.xml`, `/notes/rss.xml` and `/learning/rss.xml` are section feeds.
 - `src/content/featured/`: homepage featured-post selection.
 - `public/`: static assets; `astro.config.ts` sets the canonical site to `https://nirjan.dev`.
 
 Keep experience claims scoped to the actual work: 7+ years refers to overall software development, not time using Go or any cloud provider. Do not present AWS coursework as production experience.
+
+## Editing with Sveltia CMS
+
+Open [nirjan.dev/admin](https://nirjan.dev/admin) on a trusted device and choose **Sign In Using Access Token**. Use an expiring [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new?name=nirjan.dev+CMS&contents=write&pull_requests=write) for **only** `nirjan-dev/nirjan.dev`, with **Contents** and **Pull requests** set to **Read and write**. For preview links in the editor, allow read access to **Deployments** and **Commit statuses**. Never paste the token into a branch preview or commit it.
+
+- **Blog posts:** edit an existing article as MDX source. Keep imports, components and relative image paths intact. Articles already marked `isDraft` stay off the site, including previews.
+- **Notes:** create a note with a title, excerpt for listings, tags, date and Markdown body. Its filename determines the URL, e.g. `src/content/notes/first-note.md` becomes `/notes/first-note`.
+- **Save Draft** creates or updates a **public** GitHub pull request, not a private draft. Check the diff, build and Vercel preview there. Reopen the draft and choose **Publish Entry** to merge it into `main` and trigger production deployment. For a test, discard the draft instead. Discarding does not erase public history.
 
 ## Deployment
 

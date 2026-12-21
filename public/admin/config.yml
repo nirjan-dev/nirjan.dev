@@ -1,0 +1,111 @@
+app_title: nirjan.dev — Writing
+site_url: https://nirjan.dev
+backend:
+  name: github
+  repo: nirjan-dev/nirjan.dev
+  branch: main
+  auth_methods: [token]
+publish_mode:
+  type: preview
+  allow_incomplete_drafts: false
+
+media_folder: public/media/writing
+public_folder: /media/writing
+asset_library:
+  readonly: true
+output:
+  omit_empty_optional_fields: true
+  yaml:
+    # Astro expects date strings, not YAML timestamps.
+    quote: double
+slug:
+  encoding: ascii
+  clean_accents: true
+
+fieldsets:
+  writing:
+    - name: title
+      label: Title
+      hint: Saving opens or updates a public GitHub pull request.
+    - name: excerpt
+      label: Excerpt
+      widget: text
+    - name: tags
+      label: Tags
+      widget: list
+      hint: Enter one unique lowercase tag per row.
+      min: 1
+      field:
+        name: tag
+        label: Tag
+        widget: string
+        pattern:
+          - '^[a-z0-9][a-z0-9.+\-]*$'
+          - Use lowercase letters, numbers, dots, plus signs or hyphens. Start each tag with a letter or number.
+    - name: publishDate
+      label: Publication date
+      widget: datetime
+      type: date
+      format: YYYY-MM-DD
+      default: '{{now}}'
+
+collections:
+  - name: blog
+    label: Blog posts
+    label_singular: Blog post
+    folder: src/content/blog
+    path: '{{slug}}/index'
+    extension: mdx
+    format: yaml-frontmatter
+    preview_path: 'blog/{{slug}}'
+    create: false
+    duplicate: false
+    delete: false
+    slug:
+      editable: false
+    sortable_fields:
+      - { field: publishDate, default_sort: desc }
+      - title
+    editor:
+      preview: false
+    fields:
+      - include: writing
+      - name: body
+        label: MDX source
+        widget: text
+        hint: Keep imports, components and relative image paths intact. Check the rendered post in the Vercel preview.
+      - name: updateDate
+        label: Last updated
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        required: false
+        hint: Must not precede the publication date.
+      - { name: seoTitle, label: SEO title, required: false }
+      - { name: seoDescription, label: SEO description, widget: text, required: false }
+      - { name: ogImage, widget: hidden }
+      - name: isDraft
+        label: Hidden from the site and previews
+        widget: boolean
+        readonly: true
+        required: false
+
+  - name: notes
+    label: Notes
+    label_singular: Note
+    folder: src/content/notes
+    extension: md
+    format: yaml-frontmatter
+    preview_path: 'notes/{{slug}}'
+    create: true
+    delete: false
+    slug:
+      template: '{{title}}'
+      editable: [create]
+    sortable_fields:
+      - { field: publishDate, default_sort: desc }
+      - title
+    fields:
+      - include: writing
+      - { name: body, label: Note, widget: markdown }
+      - { name: showExcerpt, widget: hidden, default: false }

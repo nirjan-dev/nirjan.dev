@@ -19,6 +19,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+      # Keep the required check running. Compare the PR merge result with its
+      # base, or the whole push with the previous main, not just the last commit.
+      - name: Detect content-only changes
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        shell: bash
+        run: |
+          if git diff --quiet --no-renames "$BASE_SHA" HEAD -- . \
+            ':(exclude,glob)src/content/**/*.md' \
+            ':(exclude,glob)src/content/**/*.mdx' \
+            ':(exclude,glob)'{src/content,public/media/writing}'/**/*.'{avif,gif,jpeg,jpg,png,webp}; then
+            echo 'content_only=true' >> "$GITHUB_OUTPUT"
+          fi
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 9
@@ -29,8 +45,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium webkit
+        if: steps.changes.outputs.content_only != 'true'
       - run: pnpm test:e2e
+        if: steps.changes.outputs.content_only != 'true'
       - name: Check performance budgets against this build
+        if: steps.changes.outputs.content_only != 'true'
         run: |
           pnpm preview --host 127.0.0.1 &
           trap 'kill "$!"' EXIT

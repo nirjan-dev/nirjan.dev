@@ -10,7 +10,7 @@ const format = (date: Date) => date.toLocaleDateString("en-US", { dateStyle: "lo
 
 <p>
   Published <time datetime={publishDate.toISOString()}>{format(publishDate)}</time>
-  {updateDate && (
-    <span> · Last updated <time datetime={updateDate.toISOString()}>{format(updateDate)}</time></span>
+  {updateDate && updateDate > publishDate && (
+    <span class="font-bold"> · Last updated <time datetime={updateDate.toISOString()}>{format(updateDate)}</time></span>
   )}
 </p>

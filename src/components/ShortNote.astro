@@ -1,0 +1,30 @@
+---
+import { render } from "astro:content";
+import Prose from "~/components/Prose.astro";
+import type { Writing } from "~/utils/writing";
+
+interface Props {
+  post: Writing;
+}
+
+const { post } = Astro.props;
+const { data, id, untitled } = post;
+const { Content } = await render(post);
+const href = `/notes/${id}`;
+const published = data.publishDate.toLocaleString("en-US", {
+  dateStyle: "long", timeStyle: "short", timeZone: "UTC",
+});
+---
+
+<article class="py-6 first:pt-0">
+  {!untitled && <h3 class="text-xl font-bold mb-1"><a href={href}>{data.title}</a></h3>}
+  <a class="inline-block mb-3 text-sm text-primary-200 underline underline-offset-4" href={href}>
+    <time datetime={data.publishDate.toISOString()}>{published} UTC</time>
+  </a>
+  <Prose><Content /></Prose>
+  {data.tags.length > 0 && (
+    <ul class="flex flex-wrap gap-x-3 gap-y-1 mt-3 text-sm font-bold">
+      {data.tags.map((tag) => <li><a href={`/notes/tags/${tag}`}>#{tag}</a></li>)}
+    </ul>
+  )}
+</article>

@@ -28,8 +28,11 @@ The development server runs at `http://localhost:4321`.
 - `src/layouts/PageLayout.astro`: shared layout and website schema.
 - `src/pages/blog.astro` and `src/pages/blog/tags/[...tag].astro`: blog listing metadata and navigation.
 - `src/content/blog/`: historical MDX articles and their assets. Profile updates should not rewrite historical posts.
-- `src/content/{blog,notes,learning}/`: approved articles only. A nested path such as `learning/databases/sqlite/indexes.md` maps to `/learning/databases/sqlite/indexes`. Keep private drafts and review builds out of this repository, including branches.
-- Writing frontmatter: `title`, `excerpt`, `tags` (an array), `publishDate` (quoted ISO date), optional `updateDate`, `series`, `source`, `seoTitle`, `seoDescription` and `ogImage`. The site image is the fallback. Assets referenced under `/media/writing/` belong in `public/media/writing/`.
+- Sveltia saves drafts on public GitHub branches. Keep private material out of this repository. Use a quoted ISO `publishDate` for writing and optionally `updateDate`, `series`, `source`, `seoTitle`, `seoDescription` or `ogImage`. Blog posts also need `title`, `excerpt` and `tags`. Assets referenced under `/media/writing/` belong in `public/media/writing/`.
+- `src/content/notes/`: quick Markdown notes. In Sveltia only the body is required. Title and tags are optional. `/notes` shows the complete text, newest first.
+- `src/content/learning/`: reference notes and course lessons. Include a title and Markdown body. The site derives missing excerpts, groups topics by tag, and lists recently updated notes first. A nested file `learning/databases/sqlite/indexes.md` maps to `/learning/databases/sqlite/indexes`.
+- `src/content/courses/`: one Markdown overview per course with `title`, `totalLessons` and optional `provider`, `instructor`, `source` and description. Publish it before selecting it on learning notes. Set `course` to the overview filename without `.md` and `order` to a unique lesson number from 1 to `totalLessons`. Set `completed: false` for unfinished lessons. Progress at `/learning/courses` counts finished lessons, not the highest lesson number. Lessons keep their `/learning/` URLs as their order changes.
+- `/search` searches published writing and course overviews locally. `isDraft: true` hides an entry from the site, not from GitHub; hiding a course also hides its lessons.
 - `/rss.xml` combines public writing. `/blog/rss.xml`, `/notes/rss.xml` and `/learning/rss.xml` are section feeds.
 - `src/content/featured/`: homepage featured-post selection.
 - `public/`: static assets; `astro.config.ts` sets the canonical site to `https://nirjan.dev`.

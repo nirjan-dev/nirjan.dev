@@ -1,0 +1,130 @@
+---
+import { render } from "astro:content";
+import SearchResult from "~/components/SearchResult.astro";
+import PageLayout from "~/layouts/PageLayout.astro";
+import { markdownText } from "~/utils/markdownText";
+import { getCourses, getWriting, sectionNames, writingSEO } from "~/utils/writing";
+
+const [posts, courses] = await Promise.all([getWriting(), getCourses()]);
+const description = "Search blog posts, short notes, learning notes, courses and lessons.";
+---
+
+<PageLayout seo={writingSEO("/search", "Search | Nirjan Khadka", description)}>
+  <div class="max-w-prose mx-auto py-6 [overflow-wrap:anywhere]">
+    <h1 class="text-center text-3xl md:text-4xl font-bold mb-4">Search</h1>
+    <p class="text-center text-lg mb-6">{description}</p>
+    <search>
+      <label for="writing-query" class="font-bold">Words or tags</label>
+      <input
+        id="writing-query"
+        type="search"
+        class="mt-2 w-full rounded-lg bg-background-600 border-copy-600 p-3 focus:border-secondary-400 focus:ring-secondary-400"
+        aria-controls="writing-results"
+        disabled
+      />
+      <noscript>Enable JavaScript to search this site.</noscript>
+    </search>
+    <p role="status" class="my-5"></p>
+    <ul id="writing-results" class="grid gap-6" aria-label="Search results"></ul>
+
+    <template id="writing-index">
+      {posts.map(async (post) => {
+        const { collection, id, data, plainText, courseTitle } = post;
+        const Content = plainText === undefined ? (await render(post)).Content : undefined;
+        return (
+          <SearchResult
+            href={`/${collection}/${id}`}
+            title={data.title}
+            section={courseTitle ? `${courseTitle} · Lesson ${data.order}` : sectionNames[collection]}
+            tags={data.tags}
+            excerpt={data.excerpt}
+            plainText={plainText}
+          >
+            {Content && <Content />}
+          </SearchResult>
+        );
+      })}
+      {courses.map(({ id, data, body }) => (
+        <SearchResult
+          href={`/learning/courses/${id}`}
+          title={data.title}
+          section="Course"
+          excerpt={[data.provider, data.instructor].filter(Boolean).join(" · ")}
+          plainText={markdownText(body)}
+        />
+      ))}
+    </template>
+  </div>
+</PageLayout>
+
+<script>
+  function indexResult(item: HTMLLIElement) {
+    const title = item.querySelector("a")!.textContent.toLowerCase();
+    const topics = item.querySelector("div")!.textContent.toLowerCase();
+    const summary = item.querySelector("p")!;
+    const excerpt = summary.textContent;
+    const description = excerpt.toLowerCase();
+    const body = item.dataset.body!;
+    const text = body.toLowerCase();
+
+    return (terms: string[]) => {
+      let score = 0;
+      let position = -1;
+      for (const term of terms) {
+        if (title.includes(term)) score += 4;
+        else if (topics.includes(term)) score += 2;
+        else if (description.includes(term)) score += 1;
+        else {
+          const offset = text.indexOf(term);
+          if (offset === -1) return;
+          if (position === -1) position = offset;
+        }
+      }
+
+      const source = position === -1 && excerpt ? excerpt : body;
+      const start = Math.max(0, position - 70);
+      const end = start + 220;
+      summary.textContent = (start ? "…" : "") + source.slice(start, end) + (end < source.length ? "…" : "");
+      return { item, score };
+    };
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    const template = document.querySelector<HTMLTemplateElement>("#writing-index");
+    if (!template) return;
+
+    const input = document.querySelector<HTMLInputElement>("#writing-query")!;
+    const status = document.querySelector("main [role=status]")!;
+    const results = document.querySelector("#writing-results")!;
+    const index = Array.from(template.content.querySelectorAll("li"), indexResult);
+    const url = new URL(location.href);
+
+    function search() {
+      const query = input.value.trim().toLowerCase();
+      if (!query) {
+        results.replaceChildren();
+        status.textContent = "Start typing to see results.";
+        return;
+      }
+
+      const terms = query.split(/\s+/);
+      const matches = index.map((match) => match(terms)).filter((match) => match !== undefined);
+      matches.sort((a, b) => b.score - a.score);
+      results.replaceChildren(...matches.map(({ item }) => item));
+      status.textContent = matches.length
+        ? `${matches.length} ${matches.length === 1 ? "result" : "results"}`
+        : "No results. Try fewer words or a different tag.";
+    }
+
+    input.value = url.searchParams.get("q") ?? "";
+    input.disabled = false;
+    input.addEventListener("input", () => {
+      search();
+      const query = input.value.trim();
+      if (query) url.searchParams.set("q", query);
+      else url.searchParams.delete("q");
+      history.replaceState(history.state, "", url);
+    });
+    search();
+  });
+</script>

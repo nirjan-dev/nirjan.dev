@@ -1,0 +1,30 @@
+---
+import type { Course } from "~/utils/writing";
+
+interface Props {
+  course: Course;
+}
+
+const { data, completedCount, lessons } = Astro.props.course;
+const status = completedCount === data.totalLessons ? "Completed" : lessons.length ? "In progress" : "Not started";
+---
+
+<div class="grid gap-2">
+  <div class="flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm">
+    <span class="font-bold text-primary-200">{status}</span>
+    <span>Lessons complete: {completedCount} of {data.totalLessons}</span>
+  </div>
+  <progress class="w-full h-2" aria-label={`Progress in ${data.title}`} value={completedCount} max={data.totalLessons} />
+</div>
+
+<style>
+  progress {
+    appearance: none;
+    overflow: hidden;
+    border: none;
+    @apply bg-background-400 rounded-full;
+  }
+  progress::-webkit-progress-bar { background: transparent; }
+  progress::-webkit-progress-value { @apply bg-primary-300; }
+  progress::-moz-progress-bar { @apply bg-primary-300; }
+</style>

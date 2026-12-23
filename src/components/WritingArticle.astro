@@ -1,18 +1,15 @@
 ---
 import { render } from "astro:content";
 import WritingDates from "~/components/WritingDates.astro";
-import { sectionNames, writingSEO, type Writing } from "~/utils/writing";
+import { sectionNames, writingSEO, type ArticleProps } from "~/utils/writing";
 import Prose from "~/components/Prose.astro";
 import TableOfContents from "~/components/TableOfContents.astro";
 import PageLayout from "~/layouts/PageLayout.astro";
 import { personSchema } from "~/utils/personSchema";
 
-interface Props {
-  post: Writing;
-  related: Writing[];
-}
+type Props = ArticleProps;
 
-const { post, related } = Astro.props;
+const { post, related, lesson } = Astro.props;
 const { data, collection } = post;
 const { Content, headings } = await render(post);
 // The two-level TOC needs a parent for each subheading.
@@ -54,7 +51,12 @@ const seo = writingSEO(
     <div class="mb-8 text-center grid gap-3">
       <p>
         <a class="underline" href={`/${collection}`}>{sectionNames[collection]}</a>
-        {data.series && ` · ${data.series}`}
+        {lesson ? (
+          <Fragment>
+            {" · "}<a class="underline" href={`/learning/courses/${lesson.id}`}>{lesson.title}</a>
+            {` · Lesson ${data.order} of ${lesson.total}`}
+          </Fragment>
+        ) : data.series && ` · ${data.series}`}
       </p>
       <WritingDates publishDate={data.publishDate} updateDate={data.updateDate} />
       {data.source && <p>Source: <a class="underline" href={data.source}>{data.source}</a></p>}
@@ -81,17 +83,36 @@ const seo = writingSEO(
       <Prose>
         <Content />
       </Prose>
+      {lesson && (
+        <nav aria-label="Course lessons" class="my-10 border-y border-background-400 py-5 grid gap-4">
+          <a class="font-bold" href={`/learning/courses/${lesson.id}`}>{lesson.title} · All lessons</a>
+          <div class="grid gap-4 sm:grid-cols-2">
+            {lesson.previous && (
+              <a rel="prev" href={`/learning/${lesson.previous.id}`}>
+                <span class="block text-copy-400 text-sm">Previous lesson</span>
+                {lesson.previous.data.title}
+              </a>
+            )}
+            {lesson.next && (
+              <a rel="next" class="sm:col-start-2 sm:text-right" href={`/learning/${lesson.next.id}`}>
+                <span class="block text-copy-400 text-sm">Next lesson</span>
+                {lesson.next.data.title}
+              </a>
+            )}
+          </div>
+        </nav>
+      )}
 
       {
         related.length > 0 && (
           <div class="my-12 mb-6" id="related-posts">
-            <h2 class="text-2xl font-bold mb-2">Related Posts</h2>
+            <h2 class="text-2xl font-bold mb-2">Related writing</h2>
             <ol class="list-decimal pl-4">
               {related.map((relatedPost) => (
                 <li class="mb-2">
                   <a href={`/${relatedPost.collection}/${relatedPost.id}`}>
                     <h3 class="text-lg font-bold pl-2 inline">
-                      {relatedPost.data.title}
+                      {relatedPost.untitled ? relatedPost.data.excerpt : relatedPost.data.title}
                     </h3>
                   </a>
                 </li>

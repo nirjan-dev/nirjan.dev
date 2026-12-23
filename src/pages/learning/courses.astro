@@ -1,0 +1,36 @@
+---
+import PageLayout from "~/layouts/PageLayout.astro";
+import CourseProgress from "~/components/CourseProgress.astro";
+import { getCourses, writingSEO } from "~/utils/writing";
+
+const courses = await getCourses();
+const intro = "My notes from courses I’m taking, organized by lesson.";
+const seo = writingSEO("/learning/courses", "Course notes | Nirjan Khadka", intro);
+---
+
+<PageLayout seo={seo}>
+  <div class="max-w-prose mx-auto py-6 [overflow-wrap:anywhere]">
+    <header class="text-center grid gap-3 mb-8">
+      <a class="font-bold" href="/learning">All learning notes</a>
+      <h1 class="text-3xl md:text-4xl font-bold text-copy-50">Course notes</h1>
+      <p class="text-lg">{intro}</p>
+    </header>
+    {courses.length ? (
+      <ul class="grid gap-6">
+        {courses.map((course) => (
+          <li class="grid gap-4 bg-background-600 p-6 rounded-xl min-w-0">
+            <div>
+              <h2 class="text-xl font-bold"><a href={`/learning/courses/${course.id}`}>{course.data.title}</a></h2>
+              {(course.data.provider || course.data.instructor) && (
+                <p>{[course.data.provider, course.data.instructor].filter(Boolean).join(" · ")}</p>
+              )}
+            </div>
+            <CourseProgress course={course} />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="rounded-lg bg-background-600 p-5 text-center">No courses published yet. <a class="underline" href="/blog">Browse the blog</a></p>
+    )}
+  </div>
+</PageLayout>

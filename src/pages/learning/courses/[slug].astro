@@ -1,0 +1,52 @@
+---
+import { render } from "astro:content";
+import PageLayout from "~/layouts/PageLayout.astro";
+import Prose from "~/components/Prose.astro";
+import CourseProgress from "~/components/CourseProgress.astro";
+import { getCourses, writingSEO, type Course } from "~/utils/writing";
+
+export async function getStaticPaths() {
+  return (await getCourses()).map((course) => ({ params: { slug: course.id }, props: { course } }));
+}
+
+interface Props {
+  course: Course;
+}
+
+const { course } = Astro.props;
+const { id, data, lessons } = course;
+const { Content } = await render(course);
+const seo = writingSEO(`/learning/courses/${id}`, `${data.title} | Course notes | Nirjan Khadka`,
+  `Lesson notes and study progress for ${data.title}${data.provider ? ` from ${data.provider}` : ""}.`);
+---
+
+<PageLayout seo={seo}>
+  <article class="max-w-prose mx-auto py-6 [overflow-wrap:anywhere]">
+    <header class="grid gap-3 mb-8">
+      <a class="font-bold" href="/learning/courses">All course notes</a>
+      <h1 class="text-3xl md:text-4xl font-bold text-copy-50">{data.title}</h1>
+      <div class="flex flex-wrap gap-x-5 gap-y-2">
+        {data.provider && <span>{data.provider}</span>}
+        {data.instructor && <span>Instructor: {data.instructor}</span>}
+        {data.source && <a class="underline underline-offset-4" href={data.source}>Original course</a>}
+      </div>
+    </header>
+    {course.body?.trim() && <Prose><Content /></Prose>}
+    <section aria-labelledby="lessons" class="mt-8">
+      <h2 id="lessons" class="text-2xl font-bold mb-4">Lessons</h2>
+      <CourseProgress course={course} />
+      {lessons.length ? (
+        <ol class="mt-5 divide-y divide-background-400">
+          {lessons.map(({ id, data }) => (
+            <li value={data.order} class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-4">
+              <a class="font-bold text-lg" href={`/learning/${id}`}>
+                <span class="text-primary-200 mr-2">{data.order}.</span> {data.title}
+              </a>
+              <span class="text-sm text-copy-600">{data.completed === false ? "In progress" : "Completed"}</span>
+            </li>
+          ))}
+        </ol>
+      ) : <p class="mt-5">No lesson notes published yet.</p>}
+    </section>
+  </article>
+</PageLayout>

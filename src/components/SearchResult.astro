@@ -1,0 +1,25 @@
+---
+import { htmlText } from "~/utils/markdownText";
+
+interface Props {
+  href: string;
+  title: string;
+  section: string;
+  tags?: string[];
+  excerpt?: string;
+  plainText?: string;
+}
+
+const { href, title, section, tags, excerpt, plainText } = Astro.props;
+// For MDX, index the rendered article, not module imports or component source.
+const body = plainText ?? htmlText(await Astro.slots.render("default"));
+---
+
+<li class="grid gap-1" data-body={body}>
+  <h2 class="text-xl font-bold"><a href={href}>{title}</a></h2>
+  <div class="text-copy-600">
+    {section}
+    {tags?.length ? ` · ${tags.map((tag) => `#${tag}`).join(" ")}` : null}
+  </div>
+  <p>{excerpt}</p>
+</li>

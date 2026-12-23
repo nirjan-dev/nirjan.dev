@@ -1,6 +1,7 @@
 ---
 import PageLayout from "~/layouts/PageLayout.astro";
 import WritingDates from "~/components/WritingDates.astro";
+import ShortNote from "~/components/ShortNote.astro";
 import { personSchema } from "~/utils/personSchema";
 import { getWriting, sectionNames, writingSEO, type Section, type Writing } from "~/utils/writing";
 
@@ -12,7 +13,14 @@ interface Props {
 
 const { section, tag } = Astro.props;
 const posts = Astro.props.posts ?? (await getWriting()).filter((post) => post.collection === section);
-const tags = tag ? [] : [...new Set(posts.flatMap(({ data }) => data.tags))].sort();
+const modified = ({ data }: Writing) => (data.updateDate ?? data.publishDate).getTime();
+if (section === "learning") posts.sort((a, b) => modified(b) - modified(a));
+const topics = new Map<string, number>();
+if (!tag) {
+  for (const { data } of posts) {
+    for (const topic of data.tags) topics.set(topic, (topics.get(topic) ?? 0) + 1);
+  }
+}
 const name = sectionNames[section];
 const intro = {
   blog: "Longer posts on software development, from debugging JavaScript to making the web more accessible, and my yearly reviews.",
@@ -26,8 +34,7 @@ const seo = writingSEO(
   tag ? `#${tag} · ${name} | Nirjan Khadka` : section === "blog" ? "Nirjan's Coding & Tech Blog" : `${name} | Nirjan Khadka`,
   tag ? `Writing about ${tag} in the ${name} section of Nirjan Khadka’s site.` : intro
 );
-const lastModified = posts.reduce((latest, { data }) =>
-  Math.max(latest, (data.updateDate ?? data.publishDate).getTime()), -Infinity);
+const lastModified = posts.reduce((latest, post) => Math.max(latest, modified(post)), -Infinity);
 ---
 
 <PageLayout
@@ -50,29 +57,49 @@ const lastModified = posts.reduce((latest, { data }) =>
       {!tag && <p class="text-lg">{intro}</p>}
       <div class="flex flex-wrap justify-center gap-x-5 gap-y-2 font-bold">
         {tag && <a href={`/${section}`}>{section === "blog" ? "View all posts" : `Back to ${name}`}</a>}
+        {section === "learning" && <a class="underline underline-offset-4" href="/learning/courses">Course notes</a>}
         <a href={`/${section}/rss.xml`}>{name} RSS</a>
         <a href="/rss.xml">All writing RSS</a>
       </div>
-      {tags.length > 0 && (
-        <ul aria-label="Topics" class="flex flex-wrap justify-center gap-2">
-          {tags.map((topic) => (
-            <li><a class="uppercase px-1 rounded" href={`/${section}/tags/${topic}`}>#{topic}</a></li>
-          ))}
-        </ul>
+      {topics.size > 0 && (
+        <nav aria-label="Topics">
+          <ul class="flex flex-wrap justify-center gap-2">
+            {[...topics.keys()].sort().map((topic) => (
+              <li>
+                <a class="block py-1 px-3 rounded-full bg-background-500 text-primary-200" href={`/${section}/tags/${topic}`}>
+                  #{topic} <span class="text-sm text-copy-600">{topics.get(topic)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       )}
     </div>
     {posts.length ? (
       <section>
-        <h2 class="text-2xl font-bold mb-4">{section === "blog" ? "All Posts" : "All notes"}</h2>
-        <ul class="grid gap-6">
-          {posts.map(({ id, data }) => (
-            <li class="grid gap-1">
-              <h3 class="text-xl font-bold"><a href={`/${section}/${id}`}>{data.title}</a></h3>
-              <WritingDates publishDate={data.publishDate} updateDate={data.updateDate} />
-              <p>{data.excerpt}</p>
-            </li>
-          ))}
-        </ul>
+        <h2 class="text-2xl font-bold mb-4">
+          {section === "learning" ? "Recently updated" : section === "blog" ? "All Posts" : "Latest notes"}
+        </h2>
+        {section === "notes" ? (
+          <div class="divide-y divide-background-400">
+            {posts.map((post) => <ShortNote post={post} />)}
+          </div>
+        ) : (
+          <ul class="grid gap-6">
+            {posts.map(({ id, data, courseTitle }) => (
+              <li class="grid gap-1 min-w-0">
+                {data.course && (
+                  <a class="text-sm text-primary-200" href={`/learning/courses/${data.course}`}>
+                    {courseTitle} · Lesson {data.order}
+                  </a>
+                )}
+                <h3 class="text-xl font-bold"><a href={`/${section}/${id}`}>{data.title}</a></h3>
+                <WritingDates publishDate={data.publishDate} updateDate={data.updateDate} />
+                <p>{data.excerpt}</p>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     ) : (
       <p class="rounded-lg bg-background-600 p-5 text-center [&_a]:underline">

@@ -1,21 +1,9 @@
----
-interface Props {
-  heading?: "h2" | "h3";
-}
-
-const { heading: Heading = "h2" } = Astro.props;
----
-
-<p>
-  Outside work, I build tools I want to use myself. These personal
-  projects show different parts of how I work; the public code is linked
-  below.
-</p>
-<Heading>
+<p>Outside work, I build tools I want to use myself. Each title links to the source code.</p>
+<h2>
   <a href="https://github.com/nirjan-dev/remotedevjobs-v2">
     RemoteDevJobs
   </a>
-</Heading>
+</h2>
 <p>
   A remote developer job board built with Nuxt 4, PostgreSQL and Drizzle.
   It brings several job feeds into a relational data model, with source
@@ -24,9 +12,9 @@ const { heading: Heading = "h2" } = Astro.props;
   POST-only operations, separate from the public read surface.
   <a href="https://remotedevjobs.net">Visit the job board</a>.
 </p>
-<Heading>
+<h2>
   <a href="https://github.com/nirjan-dev/safecap">SafeCap</a>
-</Heading>
+</h2>
 <p>
   A Chrome extension for recording a screen, window or tab, built with Vue
   and WXT. Recording chunks are streamed to the browser's Origin Private
@@ -36,9 +24,9 @@ const { heading: Heading = "h2" } = Astro.props;
   <a href="https://chromewebstore.google.com/detail/safecap/jbghdaimglclkedejlobbpmfiealoepf">
     View it on the Chrome Web Store</a>.
 </p>
-<Heading>
+<h2>
   <a href="https://github.com/nirjan-dev/litsi">Litsi</a>
-</Heading>
+</h2>
 <p>
   A video-chat prototype with a Nuxt WebSocket signalling service and
   WebRTC audio and video. Room membership lives in server memory; calls
@@ -48,9 +36,9 @@ const { heading: Heading = "h2" } = Astro.props;
   <a href="https://litsi.fly.dev">Try the prototype</a> or
   <a href="https://litsi.nirjan.dev">read the documentation</a>.
 </p>
-<Heading>
+<h2>
   <a href="https://github.com/nirjan-dev/servomon">Servomon</a>
-</Heading>
+</h2>
 <p>
   A self-hosted Linux server monitor: a Deno agent reports metrics to a
   Nuxt dashboard with live, stale and offline states, a 24-hour
@@ -60,9 +48,9 @@ const { heading: Heading = "h2" } = Astro.props;
   <a href="https://servomon.nirjan.dev">Read the documentation</a> or
   <a href="https://servomon.nirjan.dev/demo">watch the demo</a>.
 </p>
-<Heading>
+<h2>
   <a href="https://github.com/nirjan-dev/rosetide">Rosetide</a>
-</Heading>
+</h2>
 <p>
   A local-first period tracker with browser-local data, CSV backup and
   installable offline support.

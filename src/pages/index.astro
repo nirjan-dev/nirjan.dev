@@ -1,101 +1,118 @@
 ---
-import { getEntries, getEntry } from "astro:content";
-import PageLayout from "~/layouts/PageLayout.astro";
+import { getEntries, getEntry } from 'astro:content';
+import { Icon } from 'astro-icon/components';
+import Workbench from '~/components/Workbench.astro';
+import PageLayout from '~/layouts/PageLayout.astro';
+import { getWriting, sectionNames, writingSEO } from '~/utils/writing';
 
-const featuredPostsCollection = await getEntry("featured", "index");
-if (!featuredPostsCollection) {
-  throw new Error("Missing featured posts index");
-}
-const featuredPosts = (await getEntries(featuredPostsCollection.data.featuredPosts))
-  .filter((post) => !post.data.isDraft);
+const [posts, selection] = await Promise.all([getWriting(), getEntry('featured', 'index')]);
+if (!selection) throw new Error('Missing featured posts index');
+const recent = posts.slice(0, 5);
+const featured = (await getEntries(selection.data.featuredPosts)).filter(post => !post.data.isDraft && !recent.some(p => p.collection === 'blog' && p.id === post.id));
+const date = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const notebook = [
+  ['Notes', '/notes', 'Short tips and discoveries', 'mdi:note-edit-outline'],
+  ['Learning', '/learning', 'Explanations I keep revising', 'mdi:book-open-page-variant-outline'],
+  ['Courses', '/learning/courses', 'Lesson notes and progress', 'mdi:school-outline'],
+  ['Projects', '/projects', 'Tools I build for myself', 'mdi:code-braces'],
+];
 ---
-
-<PageLayout
-  seo={{
-    title: "Nirjan Khadka | Senior Software Engineer — Backend & Full Stack",
-    description:
-      "Senior software engineer building backend services and full-stack products with TypeScript, Node.js, Go and Postgres. Based in Nepal, open to sponsored relocation or eligible remote work.",
-    canonical: "https://nirjan.dev",
-    openGraph: {
-      basic: {
-        title: "Nirjan Khadka | Backend & Full-Stack Engineer",
-        type: "website",
-        image: "https://nirjan.dev/images/site-og.png",
-        url: "https://nirjan.dev",
-      },
-    },
-  }}
->
-  <h1 class="lg:text-6xl text-4xl font-bold mb-6">Hi, I'm Nirjan&nbsp;👋🏽</h1>
-
-  <p class="text-xl lg:text-2xl max-w-prose mb-6 lg:mb-12">
-    I'm a <strong class="text-copy-50">senior software engineer</strong> building
-    backend services and full-stack products, with 7+ years in software development.
-    I work mainly with TypeScript, Node.js and Postgres, alongside production Go
-    services and interfaces built with Vue, Nuxt and React.
-    <br /><br />
-    I like owning a feature from its data model and API to the interface people
-    use, then making it easier to operate. I'm based in Nepal and open to
-    sponsored relocation or remote work where I'm legally eligible.
-  </p>
-
-  <a
-    class="inline-block py-2 lg:py-4 font-semibold bg-primary-700 px-3 lg:px-6 rounded-md text-copy-300 text-lg lg:text-xl focus:text-copy-50 focus:bg-primary-600 hover:text-copy-50 hover:bg-primary-600 transition-colors"
-    href="/contact">Let's work together</a
-  >
-
-  <section class="py-12 lg:py-20 pb-6 lg:pb-12" aria-labelledby="recent-work">
-    <h2 id="recent-work" class="text-2xl font-bold mb-3">Recent work</h2>
-    <ul class="grid grid-cols-1 md:grid-cols-2 gap-8 py-4 mb-4">
-      <li class="py-6 px-8 bg-background-950 shadow-lg shadow-background-950/20 grid gap-2 rounded-lg h-full">
-        <h3 class="text-xl font-bold">Backend systems at Clickout</h3>
-        <p>
-          Fixed out-of-memory failures in queue workers, moved execution and
-          binary storage to R2, and built operational dashboards and tracing.
-          I also separated permissions into a standalone API with roles and audit history.
-        </p>
-      </li>
-      <li class="py-6 px-8 bg-background-950 shadow-lg shadow-background-950/20 grid gap-2 rounded-lg h-full">
-        <h3 class="text-xl font-bold">Product delivery at Athlos</h3>
-        <p>
-          Built a tournament-creation MVP used by 92+ creators, billing for
-          6+ tenants, and white-label interfaces in six languages. Kept the
-          frontend testable with Storybook and Playwright.
-        </p>
-      </li>
-    </ul>
-    <div class="flex flex-wrap gap-x-6">
-      <a href="/about" class="inline-block py-2">More about my work and approach</a>
-      <a href="/projects" class="inline-block py-2">Personal projects</a>
+<PageLayout seo={writingSEO('/', 'Nirjan Khadka | Senior Software Engineer — Backend & Full Stack', 'Software engineer in Nepal. Writing about backend services, the web, self-hosting and what I learn along the way.')}>
+  <div class="hero">
+    <div>
+      <p class="location"><Icon name="mdi:map-marker-outline" aria-hidden="true" /> Nepal <span>/</span> UTC +05:45</p>
+      <h1>Hi, I’m <em>Nirjan</em>.</h1>
+      <p class="bio">I’m a software engineer. When I wonder how something works, I take it apart and try building my own version. That usually leaves me with more questions. I write about them here.</p>
+      <div class="links">
+        <a href="/about">More about me <Icon name="mdi:arrow-right" aria-hidden="true" /></a>
+        <a href="mailto:hi@nirjan.dev"><Icon name="mdi:email-outline" aria-hidden="true" /> hi@nirjan.dev</a>
+      </div>
     </div>
-  </section>
-
-  <section class="pt-8 pb-6 lg:pb-12" aria-labelledby="writing">
-    <h2 id="writing" class="text-2xl font-bold mb-3">Writing</h2>
-    <p class="text-lg max-w-prose mb-8 [&_a]:underline">
-      Browse the <a href="/blog">blog</a>, read shorter <a href="/notes">notes</a>
-      or explore <a href="/learning">what I'm learning</a>.
-    </p>
-    {featuredPosts.length > 0 && (
-      <>
-        <h3 class="text-xl font-bold mb-3">Featured Posts</h3>
-        <ul class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 py-4 mb-4">
-          {featuredPosts.map((post) => (
-            <li class="py-6 px-8 bg-background-950 shadow-lg shadow-background-950/20 grid gap-2 rounded-lg h-full">
-              <h4 class="text-xl font-bold">
-                <a href={`/blog/${post.id}`}>{post.data.title}</a>
-              </h4>
-              <p>{post.data.excerpt}</p>
-              <p>{new Date(post.data.publishDate).toLocaleDateString()}</p>
-            </li>
-          ))}
-        </ul>
-      </>
-    )}
-    <a
-      href="/blog"
-      class="inline-block py-4 font-semibold border-4 focus:text-copy-50 focus:bg-primary-600 hover:text-copy-50 hover:bg-primary-600 transition-colors border-primary-700 px-6 rounded-md text-copy-300"
-      >View all posts</a
-    >
-  </section>
+    <Workbench />
+  </div>
+  <div class="desk">
+    <section aria-labelledby="recent">
+      <div class="heading">
+        <h2 id="recent">Recent writing</h2>
+        <a href="/rss.xml"><Icon name="mdi:rss" aria-hidden="true" /> RSS</a>
+      </div>
+      <ul>
+        {recent.map(({collection,id,data,untitled}) => (
+          <li>
+            <a href={`/${collection}/${id}`} class="entry">
+              <div class="meta">
+                <span data-type={collection}>{sectionNames[collection]}</span>
+                <time datetime={data.publishDate.toISOString()}>{date.format(data.publishDate)}</time>
+              </div>
+              <h3>{untitled ? data.excerpt : data.title}</h3>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="archive" href="/blog">Browse the blog <Icon name="mdi:arrow-right" aria-hidden="true" /></a>
+    </section>
+    <aside aria-label="Explore">
+      <h2>Notebook</h2>
+      <ul>
+        {notebook.map(([title,url,caption,icon]) => (
+          <li><a class="directory" href={url}>
+            <Icon name={icon} aria-hidden="true" />
+            <span><strong>{title}</strong>{caption}</span>
+            <Icon name="mdi:chevron-right" aria-hidden="true" />
+          </a></li>
+        ))}
+      </ul>
+      {featured.length > 0 && (
+        <section class="picks">
+          <h2>Selected posts</h2>
+          <ul>{featured.map(({id,data}) => <li><a href={`/blog/${id}`}>{data.title}</a></li>)}</ul>
+        </section>
+      )}
+    </aside>
+  </div>
 </PageLayout>
+<style>
+  .hero,.desk { display:grid; align-items:center; }
+  .hero { grid-template-columns:minmax(0,1fr) minmax(0,1.08fr); column-gap:2rem; padding-bottom:clamp(2.75rem,5vw,4rem); border-bottom:1px solid var(--line); }
+  .location,.meta,.links,a:not(.entry),.heading { display:flex; align-items:center; gap:.5rem; }
+  .location { color:var(--muted); font: .86rem var(--mono); }
+  .location span { color:#747188; margin-inline:.25rem; }
+  .location svg { color:var(--accent); }
+  svg { font-size:1.2rem; flex:none; }
+  h1 { margin:1rem 0 1.2rem; font-size:clamp(3.25rem,5.7vw,4.85rem); font-weight:680; line-height:1.09; letter-spacing:-.06em; }
+  em { color:var(--accent); font-style:normal; }
+  .bio { font-size:clamp(1.1rem,1.65vw,1.24rem); line-height:1.65; max-width:45ch; text-wrap:pretty; }
+  .links { flex-wrap:wrap; gap:.75rem 1.8rem; margin-top:1.65rem; }
+  .links a,.archive { font-weight:600; width:fit-content; }
+  .links a:last-child { color:var(--text); }
+  .desk { grid-template-columns:1.85fr 1fr; align-items:start; gap:clamp(3rem,8vw,7.5rem); padding-top:3.2rem; }
+  h2 { font-weight:640; font-size:1.72rem; letter-spacing:-.045em; }
+  .heading { justify-content:space-between; }
+  .heading a { font: .85rem var(--mono); color:var(--muted); }
+  .heading svg { color:var(--peach); }
+  ul { margin-top:.5rem; }
+  li { border-bottom:1px solid var(--line); }
+  .entry { display:block; padding:1.35rem 0; }
+  .meta { font: .8rem var(--mono); color:var(--muted); margin-bottom:.48rem; }
+  .meta span { color:var(--accent); }
+  [data-type=notes] { --accent:var(--mint); }
+  [data-type=learning] { --accent:var(--peach); }
+  .meta time::before { content:' / '; color:#777585; white-space:pre; }
+  h3 { font-weight:570; font-size:clamp(1.15rem,1.8vw,1.36rem); line-height:1.36; }
+  .entry:hover,.directory:hover { text-decoration:none; }
+  .entry:hover h3,.directory:hover strong { color:var(--accent); }
+  .archive { margin-top:1.6rem; }
+  .picks { margin-top:2.5rem; }
+  .picks a { padding-block:.95rem; color:var(--text); }
+  .directory { padding:1rem 0; font-size:.945rem; color:var(--muted); }
+  .directory svg:first-child { color:var(--accent); font-size:1.45rem; margin-right:.55rem; }
+  .directory svg:last-child { margin-left:auto; }
+  strong { display:block; font-size:1.1rem; color:var(--ink); font-weight:600; }
+  @media(max-width:52rem) {
+    .hero,.desk { grid-template-columns:1fr; }
+    .hero { padding-bottom:.75rem; }
+    .bio { max-width:56ch; }
+    .desk { padding-top:2rem; }
+    .links { column-gap:1rem; font-size:.95rem; }
+  }
+</style>

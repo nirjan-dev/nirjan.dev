@@ -12,9 +12,8 @@ type Props = ArticleProps;
 const { post, related, lesson } = Astro.props;
 const { data, collection } = post;
 const { Content, headings } = await render(post);
-// The two-level TOC needs a parent for each subheading.
-const firstSection = headings.findIndex(({ depth }) => depth === 2);
-const toc = firstSection < 0 ? [] : headings.slice(firstSection).filter(({ depth }) => depth === 2 || depth === 3);
+const toc = headings.filter(({ depth }) => depth === 2 || depth === 3);
+const reply = `mailto:hi@nirjan.dev?subject=${encodeURIComponent(`Re: ${data.title}`)}`;
 const seo = writingSEO(
   `/${collection}/${post.id}`,
   data.seoTitle ?? data.title,
@@ -42,143 +41,128 @@ const seo = writingSEO(
     },
   ]}
 >
-  <article id="toc-article" class="[overflow-wrap:anywhere]">
-    <h1
-      class="text-3xl md:text-5xl md:mt-8 leading-snug font-extrabold max-w-prose mx-auto text-center mb-8"
-    >
-      {post.data.title}
-    </h1>
-    <div class="mb-8 text-center grid gap-3">
-      <p>
-        <a class="underline" href={`/${collection}`}>{sectionNames[collection]}</a>
+  <article id="toc-article" class:list={["reader", { "with-contents": toc.length }]}>
+    <header class="mb-8">
+      <p class="eyebrow">
+        <a href={`/${collection}`}>{sectionNames[collection]}</a>
         {lesson ? (
           <Fragment>
-            {" · "}<a class="underline" href={`/learning/courses/${lesson.id}`}>{lesson.title}</a>
-            {` · Lesson ${data.order} of ${lesson.total}`}
+            {" / "}<a href={`/learning/courses/${lesson.id}`}>{lesson.title}</a>
+            {` / Lesson ${data.order} of ${lesson.total}`}
           </Fragment>
-        ) : data.series && ` · ${data.series}`}
+        ) : data.series && ` / ${data.series}`}
       </p>
+      <h1 class="page-title">{data.title}</h1>
       <WritingDates publishDate={data.publishDate} updateDate={data.updateDate} />
-      {data.source && <p>Source: <a class="underline" href={data.source}>{data.source}</a></p>}
-      <div class="flex flex-wrap gap-3 justify-center">
-        {data.tags.map((tag) => (
-          <a
-            href={`/${collection}/tags/${tag}`}
-            class="bg-primary-300 text-copy-950 hover:text-copy-950 focus:text-copy-950 hover:underline focus:underline px-2 py-1 rounded"
-          >
-            {tag}
-          </a>
-        ))}
-      </div>
-    </div>
-    {toc.length > 0 && (
-      <div class="lg:float-left max-w-96 lg:sticky top-24 lg:max-h-[75vh] lg:overflow-y-auto">
-        <TableOfContents headings={toc} />
-      </div>
-    )}
-    <div class:list={["max-w-prose mx-auto", { "lg:ml-96 lg:pl-6": toc.length > 0 }]}>
-      {data.showExcerpt && (
-        <p class="md:text-lg bg-background-600 p-3 rounded-lg my-6">{data.excerpt}</p>
+      {data.source && <p class="mt-2 text-sm">Source: <a href={data.source}>{data.source}</a></p>}
+      {data.tags.length > 0 && (
+        <ul class="tags mt-3 flex flex-wrap gap-x-4 gap-y-1">
+          {data.tags.map((tag) => <li><a href={`/${collection}/tags/${tag}`}>#{tag}</a></li>)}
+        </ul>
       )}
-      <Prose>
-        <Content />
-      </Prose>
+    </header>
+
+    {toc.length > 0 && <TableOfContents headings={toc} />}
+
+    <div class="min-w-0">
+      {data.showExcerpt && <p class="summary">{data.excerpt}</p>}
+      <Prose><Content /></Prose>
+
       {lesson && (
-        <nav aria-label="Course lessons" class="my-10 border-y border-background-400 py-5 grid gap-4">
+        <nav aria-label="Course lessons" class="ruled">
           <a class="font-bold" href={`/learning/courses/${lesson.id}`}>{lesson.title} · All lessons</a>
-          <div class="grid gap-4 sm:grid-cols-2">
-            {lesson.previous && (
-              <a rel="prev" href={`/learning/${lesson.previous.id}`}>
-                <span class="block text-copy-400 text-sm">Previous lesson</span>
-                {lesson.previous.data.title}
-              </a>
-            )}
-            {lesson.next && (
-              <a rel="next" class="sm:col-start-2 sm:text-right" href={`/learning/${lesson.next.id}`}>
-                <span class="block text-copy-400 text-sm">Next lesson</span>
-                {lesson.next.data.title}
-              </a>
-            )}
-          </div>
+          {(lesson.previous || lesson.next) && (
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+              {lesson.previous && (
+                <a rel="prev" href={`/learning/${lesson.previous.id}`}>
+                  <span class="eyebrow block">Previous lesson</span>
+                  {lesson.previous.data.title}
+                </a>
+              )}
+              {lesson.next && (
+                <a rel="next" class="sm:col-start-2 sm:text-right" href={`/learning/${lesson.next.id}`}>
+                  <span class="eyebrow block">Next lesson</span>
+                  {lesson.next.data.title}
+                </a>
+              )}
+            </div>
+          )}
         </nav>
       )}
 
-      {
-        related.length > 0 && (
-          <div class="my-12 mb-6" id="related-posts">
-            <h2 class="text-2xl font-bold mb-2">Related writing</h2>
-            <ol class="list-decimal pl-4">
-              {related.map((relatedPost) => (
-                <li class="mb-2">
-                  <a href={`/${relatedPost.collection}/${relatedPost.id}`}>
-                    <h3 class="text-lg font-bold pl-2 inline">
-                      {relatedPost.untitled ? relatedPost.data.excerpt : relatedPost.data.title}
-                    </h3>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </div>
-        )
-      }
+      <footer class="ruled">
+        <p><a href={reply}>Reply by email</a> or <a href="https://bsky.app/profile/nirjan.dev">find me on Bluesky</a>.</p>
+        <p class="mt-2">For a monthly update, see <a href="/newsletter" data-astro-reload>Nirjan’s Field Notes</a>.</p>
+      </footer>
 
-      <a
-        href={`/${collection}`}
-        class="inline-block py-2 font-semibold border-4 focus:text-copy-50 focus:bg-primary-600 hover:text-copy-50 hover:bg-primary-600 transition-colors border-primary-700 px-6 rounded-md text-copy-300"
-        >{collection === "blog" ? "View all posts" : `Back to ${sectionNames[collection]}`}</a
-      >
-      <a class="inline-block p-3" href={`/${collection}/rss.xml`}>{sectionNames[collection]} RSS</a>
+      {related.length > 0 && (
+        <section class="ruled" id="related-posts">
+          <h2 class="eyebrow mb-4">Related writing</h2>
+          <ul class="grid gap-3 text-lg font-semibold">
+            {related.map((other) => (
+              <li>
+                <a href={`/${other.collection}/${other.id}`}>
+                  {other.untitled ? other.data.excerpt : other.data.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-      <h2 class="text-xl font-bold mt-10 mb-2">
-        Get the latest posts & updates directly to your inbox
-      </h2>
-      <p class="mb-3">No spam, ever. Unsubscribe at any time</p>
-
-      <a
-        target="_blank"
-        rel="noopener"
-        class="inline-block py-2 font-semibold bg-primary-700 px-3 lg:px-6 rounded-md text-copy-300 focus:text-copy-50 focus:bg-primary-600 hover:text-copy-50 hover:bg-primary-600 transition-colors"
-        href="https://adept-leader-6299.ck.page/0ae9781f67"
-        >Subscribe to my newsletter</a
-      >
-
-      <div class="my-12" id="comment-section">
-        <script
-          is:inline
-          src="https://utteranc.es/client.js"
-          data-repo="nirjan-dev/site-comments"
-          data-issue-term="pathname"
-          data-theme="github-dark"
-          crossorigin="anonymous"
-          async></script>
-      </div>
+      <nav aria-label="More writing" class="ruled flex flex-wrap gap-x-6 gap-y-2">
+        <a href={`/${collection}`}>{collection === "blog" ? "View all posts" : `Back to ${sectionNames[collection]}`}</a>
+        <a href={`/${collection}/rss.xml`}>{sectionNames[collection]} RSS</a>
+      </nav>
     </div>
   </article>
 </PageLayout>
 
-<style is:global>
-  /* code blocks */
-  code {
-    counter-reset: line;
+<style>
+  .reader {
+    max-width: 46rem;
+    margin-inline: auto;
+    overflow-wrap: anywhere;
   }
 
-  code > [data-line]::before {
-    counter-increment: line;
-    content: counter(line);
-
-    /* Other styling */
-    display: inline-block;
-    width: 1rem;
-    margin-right: 2rem;
-    text-align: right;
-    color: gray;
+  h1.page-title {
+    margin-block: 1rem 1.25rem;
+    font-size: clamp(1.9rem, 4.3vw, 3.125rem);
+    line-height: 1.12;
+    text-wrap: balance;
   }
 
-  code[data-line-numbers-max-digits="2"] > [data-line]::before {
-    width: 2rem;
+  .tags {
+    font: 0.875rem/1.8 var(--mono);
   }
 
-  code[data-line-numbers-max-digits="3"] > [data-line]::before {
-    width: 3rem;
+  .summary {
+    margin-bottom: 2rem;
+    border-left: 2px solid var(--accent);
+    padding-left: 1rem;
+    color: var(--muted);
+    font-size: 1.1875rem;
+    line-height: 1.65;
+  }
+
+  .ruled {
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--line);
+    padding-top: 1.5rem;
+  }
+
+  footer a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (min-width: 64rem) {
+    .with-contents {
+      display: grid;
+      grid-template-columns: minmax(0, 46rem) minmax(14rem, 18rem);
+      justify-content: center;
+      column-gap: clamp(2rem, 5vw, 5rem);
+      max-width: none;
+    }
   }
 </style>

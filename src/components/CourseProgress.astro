@@ -9,22 +9,43 @@ const { data, completedCount, lessons } = Astro.props.course;
 const status = completedCount === data.totalLessons ? "Completed" : lessons.length ? "In progress" : "Not started";
 ---
 
-<div class="grid gap-2">
-  <div class="flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm">
-    <span class="font-bold text-primary-200">{status}</span>
+<div class="progress">
+  <div class="flex flex-wrap justify-between gap-x-4 gap-y-1">
+    <span class="status">{status}</span>
     <span>Lessons complete: {completedCount} of {data.totalLessons}</span>
   </div>
-  <progress class="w-full h-2" aria-label={`Progress in ${data.title}`} value={completedCount} max={data.totalLessons} />
+  <progress
+    aria-label={`Progress in ${data.title}`}
+    aria-valuetext={`${completedCount} of ${data.totalLessons} lessons complete`}
+    value={completedCount}
+    max={data.totalLessons}
+  />
 </div>
 
 <style>
+  .progress {
+    color: var(--muted);
+    font: 0.875rem/1.65 var(--mono);
+  }
+
+  .status {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
   progress {
+    display: block;
+    width: 100%;
+    height: 0.5rem;
+    margin-top: 0.625rem;
     appearance: none;
     overflow: hidden;
-    border: none;
-    @apply bg-background-400 rounded-full;
+    border: 0;
+    border-radius: 0.125rem;
+    background: var(--line);
   }
+
   progress::-webkit-progress-bar { background: transparent; }
-  progress::-webkit-progress-value { @apply bg-primary-300; }
-  progress::-moz-progress-bar { @apply bg-primary-300; }
+  progress::-webkit-progress-value { background: var(--accent); }
+  progress::-moz-progress-bar { background: var(--accent); }
 </style>

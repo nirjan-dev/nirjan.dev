@@ -1,0 +1,19 @@
+---
+import PageLayout from '~/layouts/PageLayout.astro';
+export function getStaticPaths() {
+  return [
+    { status:'received', title:'Request received', message: import.meta.env.NEWSLETTER_SIGNUP === 'local' ? 'Local preview only. No email was sent.' : 'I’ll ask you to confirm your email address before I send you Field Notes. There’s nothing to do right now.' },
+    { status:'invalid', title:'Check your details and try again', message:'Use a valid email address, keep your name to 80 characters or fewer and tick the signup box. Complete a fresh security check before submitting again.' },
+    { status:'unavailable', title:'Please try again later', message:'I couldn’t take your signup request right now. If the problem continues, please email hi@nirjan.dev.' },
+  ].map(({ status, ...props }) => ({ params: { status }, props }));
+}
+const { title, message } = Astro.props;
+---
+<PageLayout seo={{ title: `${title} · Nirjan’s Field Notes`, noindex: true }}>
+  <section class="measure">
+    <p class="eyebrow">Nirjan’s Field Notes</p>
+    <h1 class="page-title">{title}</h1>
+    <p class="intro">{message}</p>
+    <a href="/newsletter" data-astro-reload>Back to the signup form</a> · <a href="/blog" data-astro-reload>Read the blog</a>
+  </section>
+</PageLayout>

@@ -1,0 +1,35 @@
+---
+import { Icon } from 'astro-icon/components';
+import { pageUrl, type Archive } from '~/utils/archives';
+
+type Props = Pick<Archive, 'base' | 'page' | 'pages'>;
+const { base, page, pages } = Astro.props;
+const first = Math.max(1, Math.min(page - 1, pages - 2));
+const numbers = Array.from({ length: Math.min(3, pages) }, (_, i) => first + i);
+---
+<nav aria-label="Pagination">
+  {page > 1 && (
+    <a class="previous" rel="prev" href={pageUrl(base, page - 1)} aria-label="Previous page">
+      <Icon name="mdi:arrow-left" aria-hidden="true" /><span>Previous</span>
+    </a>
+  )}
+  <div>
+    {numbers.map((n) => (
+      <a href={pageUrl(base, n)} aria-current={n === page ? 'page' : undefined} aria-label={`Page ${n} of ${pages}`}>{n}</a>
+    ))}
+  </div>
+  {page < pages && (
+    <a class="next" rel="next" href={pageUrl(base, page + 1)} aria-label="Next page">
+      <span>Next</span><Icon name="mdi:arrow-right" aria-hidden="true" />
+    </a>
+  )}
+</nav>
+<style>
+  nav { display:grid; grid-template-columns:1fr auto 1fr; padding-top:1.5rem; border-top:1px solid var(--line); }
+  div { display:flex; grid-column:2; }
+  a { display:flex; align-items:center; justify-content:center; min-width:2.75rem; min-height:2.75rem; gap:.5rem; font-weight:600; }
+  .previous { justify-self:start; }
+  .next { justify-self:end; }
+  a[aria-current] { border-radius:.5rem; background:var(--accent); color:var(--page); }
+  @media(max-width:32rem) { span { display:none; } }
+</style>

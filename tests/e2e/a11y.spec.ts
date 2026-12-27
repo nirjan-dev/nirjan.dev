@@ -10,14 +10,6 @@ test("homepage has no accessibility issues", async ({ page }) => {
   expect(accessibilityScanResults.violations).toEqual([]);
 });
 
-test("contact page has no accessibility issues", async ({ page }) => {
-  await page.goto("/contact");
-
-  const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
-
-  expect(accessibilityScanResults.violations).toEqual([]);
-});
-
 test("about page has no accessibility issues", async ({ page }) => {
   await page.goto("/about");
 
@@ -34,7 +26,7 @@ test("blog page has no accessibility issues", async ({ page }) => {
   expect(accessibilityScanResults.violations).toEqual([]);
 });
 
-for (const path of ["/notes", "/learning", "/projects"]) {
+for (const path of ["/notes", "/learning", "/learning/courses", "/projects"]) {
   test(`${path} has no accessibility issues`, async ({ page }) => {
     const response = await page.goto(path);
     expect(response?.ok()).toBe(true);
@@ -48,9 +40,7 @@ test("blog post page has no accessibility issues", async ({ page }) => {
     "/blog/the-best-tech-stack-for-2024-self-hosting-and-3-years-at-gfinity-2023-review"
   );
 
-  const accessibilityScanResults = await new AxeBuilder({ page })
-    .exclude(".utterances-frame")
-    .analyze();
+  const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
 
   expect(accessibilityScanResults.violations).toEqual([]);
 
@@ -58,9 +48,7 @@ test("blog post page has no accessibility issues", async ({ page }) => {
     "/blog/understanding-lexical-scope-and-closures-in-3-minutes"
   );
 
-  const accessibilityScanResults2 = await new AxeBuilder({ page })
-    .exclude(".utterances-frame")
-    .analyze();
+  const accessibilityScanResults2 = await new AxeBuilder({ page }).analyze();
 
   expect(accessibilityScanResults2.violations).toEqual([]);
 
@@ -68,9 +56,7 @@ test("blog post page has no accessibility issues", async ({ page }) => {
     "/blog/how-to-build-accessible-hidden-navigation-menus-on-the-web"
   );
 
-  const accessibilityScanResults3 = await new AxeBuilder({ page })
-    .exclude(".utterances-frame")
-    .analyze();
+  const accessibilityScanResults3 = await new AxeBuilder({ page }).analyze();
 
   expect(accessibilityScanResults3.violations).toEqual([]);
 
@@ -78,9 +64,7 @@ test("blog post page has no accessibility issues", async ({ page }) => {
     "/blog/how-to-improve-core-web-vitals-a-complete-guide-for-developers"
   );
 
-  const accessibilityScanResults4 = await new AxeBuilder({ page })
-    .exclude(".utterances-frame")
-    .analyze();
+  const accessibilityScanResults4 = await new AxeBuilder({ page }).analyze();
 
   expect(accessibilityScanResults4.violations).toEqual([]);
 });

@@ -70,8 +70,8 @@ async function loadLibrary() {
   for (const entries of collections) {
     for (const entry of entries) {
       const { collection, id, data } = entry;
-      if (collection === "learning" && (id === "courses" || id.startsWith("courses/"))) {
-        throw new Error(`learning/${id}: courses is reserved for course overviews`);
+      if (/^(tags|page)(\/|$)/.test(id) || (collection === "learning" && /^(courses|standalone)(\/|$)/.test(id))) {
+        throw new Error(`${collection}/${id}: this path is reserved for browsing writing`);
       }
       const course = data.course ? catalog.get(data.course) : undefined;
       if (data.course && !course) throw new Error(`learning/${id}: unknown course "${data.course}"`);
@@ -119,9 +119,9 @@ export async function getCourses() {
   return (await library()).courses;
 }
 
-export async function articlePaths(section: Section) {
+export async function articlePaths() {
   const { writing, courses } = await library();
-  return writing.filter((post) => post.collection === section).map((post) => {
+  return writing.map((post) => {
     const course = post.data.course ? courses.find(({ id }) => id === post.data.course) : undefined;
     const index = course?.lessons.indexOf(post) ?? -1;
     const lesson = course && {
@@ -135,26 +135,13 @@ export async function articlePaths(section: Section) {
         if (other === post || other === lesson?.previous || other === lesson?.next) continue;
         let shared = 0;
         for (const tag of other.data.tags) if (post.data.tags.includes(tag)) shared++;
-        if (shared) matches.push({ other, score: shared * 2 + Number(other.collection === section) });
+        if (shared) matches.push({ other, score: shared * 2 + Number(other.collection === post.collection) });
       }
     }
     matches.sort((a, b) => b.score - a.score);
     const related = matches.slice(0, 3).map(({ other }) => other);
-    return { params: { slug: post.id }, props: { post, related, lesson } satisfies ArticleProps };
+    return { params: { section: post.collection, slug: post.id }, props: { post, related, lesson } satisfies ArticleProps };
   });
-}
-
-export async function tagPaths(section: Section) {
-  const groups = new Map<string, Writing[]>();
-  for (const post of await getWriting()) {
-    if (post.collection !== section) continue;
-    for (const tag of post.data.tags) {
-      const group = groups.get(tag);
-      if (group) group.push(post);
-      else groups.set(tag, [post]);
-    }
-  }
-  return Array.from(groups, ([tag, posts]) => ({ params: { tag }, props: { tag, posts } }));
 }
 
 export function writingSEO(path: string, title: string, description: string, post?: Writing) {

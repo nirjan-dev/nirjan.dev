@@ -1,6 +1,5 @@
 ---
 import Prose from "~/components/Prose.astro";
-import ProjectList from "~/components/ProjectList.astro";
 import PageLayout from "~/layouts/PageLayout.astro";
 import { personSchema } from "~/utils/personSchema";
 ---
@@ -23,16 +22,17 @@ import { personSchema } from "~/utils/personSchema";
   }}
   schemaGraphItems={[personSchema]}
 >
-  <div class="max-w-prose mx-auto py-6 px-3 lg:text-lg">
+  <div class="measure">
+    <p class="eyebrow">About</p>
+    <h1 class="page-title">Nirjan Khadka</h1>
+    <img
+      class="w-32 h-32 mb-5 rounded-full sm:float-left sm:mr-7 sm:mb-3"
+      src="/images/profile-256.webp"
+      width="128"
+      height="128"
+      alt="Nirjan Khadka's profile picture"
+    />
     <Prose>
-      <h1>About me</h1>
-      <img
-        class="w-32 h-32 mb-1 mr-6 rounded-full float-left"
-        src="/images/profile-256.webp"
-        width="128"
-        height="128"
-        alt="Nirjan Khadka's profile picture"
-      />
       <p>
         I'm Nirjan, a senior software engineer based in Nepal. I build backend
         services and full-stack products, and like following a feature from its
@@ -43,7 +43,7 @@ import { personSchema } from "~/utils/personSchema";
       </p>
       <p>
         I'm based in Nepal and open to sponsored relocation or remote work
-        where I'm legally eligible. You can reach me at
+        where I'm legally eligible. You can reach me at my public inbox,
         <a href="mailto:hi@nirjan.dev">hi@nirjan.dev</a>.
       </p>
 
@@ -71,8 +71,7 @@ import { personSchema } from "~/utils/personSchema";
           reduced scraping costs by 80%.
         </li>
       </ul>
-      <h2><a href="/projects">Selected projects</a></h2>
-      <ProjectList heading="h3" />
+      <p>Outside work, I build <a href="/projects">tools I want to use myself</a>.</p>
 
       <h2>How I like to work</h2>
       <ul>

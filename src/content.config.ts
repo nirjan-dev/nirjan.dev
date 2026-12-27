@@ -1,5 +1,6 @@
-import { defineCollection, reference } from "astro:content";
-import { glob } from "astro/loaders";
+import { existsSync } from "node:fs";
+import { defineCollection } from "astro:content";
+import { glob, type Loader } from "astro/loaders";
 import { z } from "astro/zod";
 
 const text = z.string().trim().min(1);
@@ -10,20 +11,40 @@ const source = z.url({ protocol: /^https?$/ }).optional();
 const tags = z.array(z.string().regex(/^[a-z0-9][a-z0-9.+-]*$/))
   .refine((tags) => new Set(tags).size === tags.length, "Tags must be unique");
 
+const blogFiles = glob({ base: "./src/content/blog", pattern: "**/*.{md,mdx}" });
+const blogLoader: Loader = {
+  name: "blog",
+  load(context) {
+    const { store, config } = context;
+    return blogFiles.load({
+      ...context,
+      store: {
+        ...store,
+        // Astro loads files concurrently. Check at write time, before a new
+        // slug.md can replace slug/index.mdx or vice versa. Allow renames.
+        set(entry) {
+          const previous = store.get(entry.id)?.filePath;
+          if (previous && previous !== entry.filePath && existsSync(new URL(previous, config.root))) {
+            throw new Error(`Duplicate /blog/${entry.id}: ${previous} and ${entry.filePath}`);
+          }
+          return store.set(entry);
+        },
+      },
+    });
+  },
+};
+
 function writingCollection(section: "blog" | "notes" | "learning") {
   return defineCollection({
-    loader: glob({
-      base: `./src/content/${section}`,
-      pattern: section === "blog" ? "**/*.{md,mdx}" : "**/*.md",
-    }),
+    loader: section === "blog" ? blogLoader : glob({ base: `./src/content/${section}`, pattern: "**/*.md" }),
     schema: ({ image }) =>
       z.object({
         title: section === "notes" ? text.optional() : text,
-        excerpt: section === "blog" ? text : text.optional(),
+        excerpt: text.optional(),
         showExcerpt: z.boolean().default(section !== "notes"),
         seoTitle: text.optional(),
         seoDescription: text.optional(),
-        tags: section === "blog" ? tags : tags.default([]),
+        tags: tags.default([]),
         source,
         course: text.optional(),
         order: z.int().positive().optional(),
@@ -60,7 +81,7 @@ const courses = defineCollection({
 const featuredPosts = defineCollection({
   loader: glob({ base: "./src/content/featured", pattern: "**/*.{md,mdx}" }),
   schema: z.object({
-    featuredPosts: z.array(reference("blog")),
+    featuredPosts: z.array(text),
   }),
 });
 

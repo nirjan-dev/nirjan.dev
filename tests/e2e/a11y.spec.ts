@@ -35,36 +35,21 @@ for (const path of ["/notes", "/learning", "/learning/courses", "/projects"]) {
   });
 }
 
-test("blog post page has no accessibility issues", async ({ page }) => {
-  await page.goto(
-    "/blog/the-best-tech-stack-for-2024-self-hosting-and-3-years-at-gfinity-2023-review"
+test("latest blog posts have no accessibility issues", async ({ page }) => {
+  await page.goto("/blog");
+  const posts = await page.locator("main h3 a").evaluateAll(links =>
+    links.slice(0, 4).map(link => link.getAttribute("href")!)
   );
-
-  const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
-
-  expect(accessibilityScanResults.violations).toEqual([]);
-
-  await page.goto(
-    "/blog/understanding-lexical-scope-and-closures-in-3-minutes"
-  );
-
-  const accessibilityScanResults2 = await new AxeBuilder({ page }).analyze();
-
-  expect(accessibilityScanResults2.violations).toEqual([]);
-
-  await page.goto(
-    "/blog/how-to-build-accessible-hidden-navigation-menus-on-the-web"
-  );
-
-  const accessibilityScanResults3 = await new AxeBuilder({ page }).analyze();
-
-  expect(accessibilityScanResults3.violations).toEqual([]);
-
-  await page.goto(
-    "/blog/how-to-improve-core-web-vitals-a-complete-guide-for-developers"
-  );
-
-  const accessibilityScanResults4 = await new AxeBuilder({ page }).analyze();
-
-  expect(accessibilityScanResults4.violations).toEqual([]);
+  if (!posts.length) {
+    await expect(page.getByRole("main")).toContainText("Nothing published here yet.");
+  }
+  for (const path of posts) {
+    await test.step(path, async () => {
+      const response = await page.goto(path);
+      expect(response?.ok()).toBe(true);
+      await expect(page.getByRole("article")).toBeVisible();
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations).toEqual([]);
+    });
+  }
 });

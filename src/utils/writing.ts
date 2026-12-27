@@ -38,10 +38,11 @@ const noteDate = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone:
 
 function preparePost(entry: CollectionEntry<Section>, course?: Course): Writing {
   const { data, collection, id, body } = entry;
-  if (collection !== "blog" && !body?.trim()) {
-    throw new Error(`${collection}/${id}: a note needs a Markdown body`);
+  if (!body?.trim()) {
+    throw new Error(`${collection}/${id}: a Markdown body is required`);
   }
-  const plainText = collection === "blog" ? undefined : markdownText(body);
+  // Search renders MDX separately so imports and component source stay out of the index.
+  const plainText = entry.filePath?.endsWith(".mdx") ? undefined : markdownText(body);
   const title = data.title ?? `Note from ${noteDate.format(data.publishDate)}`;
   const summary = plainText && plainText.length > 160
     ? `${plainText.slice(0, 160).replace(/\s+\S*$/, "")}…`

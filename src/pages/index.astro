@@ -1,14 +1,15 @@
 ---
-import { getEntries, getEntry } from 'astro:content';
+import { getEntry } from 'astro:content';
 import { Icon } from 'astro-icon/components';
 import Workbench from '~/components/Workbench.astro';
 import PageLayout from '~/layouts/PageLayout.astro';
 import { getWriting, sectionNames, writingSEO } from '~/utils/writing';
 
 const [posts, selection] = await Promise.all([getWriting(), getEntry('featured', 'index')]);
-if (!selection) throw new Error('Missing featured posts index');
 const recent = posts.slice(0, 5);
-const featured = (await getEntries(selection.data.featuredPosts)).filter(post => !post.data.isDraft && !recent.some(p => p.collection === 'blog' && p.id === post.id));
+const featured = (selection?.data.featuredPosts ?? [])
+  .map(slug => posts.find(({ collection, id }, index) => index >= recent.length && collection === 'blog' && id === slug))
+  .filter(post => post !== undefined);
 const date = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 const notebook = [
   ['Notes', '/notes', 'Short tips and discoveries', 'mdi:note-edit-outline'],

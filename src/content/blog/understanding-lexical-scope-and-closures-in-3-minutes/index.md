@@ -35,7 +35,7 @@ console.log(firstVariable, firstFunction())
 
 // Uncaught ReferenceError: secondVariable is not defined
 console.log(secondVariable, secondFunction())
-    ``` 
+```
 
 So what's the deal here? Why can can we access the _**firstVariable**_ and the **_firstFunction_** but not the **_secondVariable_** and the **_secondFunction_** ? This is because of how JavaScript Scope works.
 

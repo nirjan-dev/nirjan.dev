@@ -18,7 +18,7 @@ The popover API is one of my favorite new HTML features. It makes building inter
 
 
 - created two menus, one for mobile and one for desktop (in most cases a single nav should work just fine as well)
--
+
   ```html
     <div class="container justify-between mx-auto py-6 px-4 hidden md:flex">
       <a href="/" class="hidden md:inline-block">
@@ -66,30 +66,28 @@ The popover API is one of my favorite new HTML features. It makes building inter
       </button>
     </div>
   ```
--
+
 - then setup the HTML popovers: https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using
-	- you need to setup a popover that has a unique ID and a popover target that uses the unique ID
-	- by default, the popover will be hidden and get shown when you click on the popover target
-	- it will have the following default styles as well
-	-
-	  ```css
-	  [popover] {
-	    position: fixed;
-	    inset: 0;
-	    width: fit-content;
-	    height: fit-content;
-	    margin: auto;
-	    border: solid;
-	    padding: 0.25em;
-	    overflow: auto;
-	    color: CanvasText;
-	    background-color: Canvas;
-	  }
-	  
-	  ```
--
+  - you need to setup a popover that has a unique ID and a popover target that uses the unique ID
+  - by default, the popover will be hidden and get shown when you click on the popover target
+  - it will have the following default styles as well
+
+    ```css
+    [popover] {
+      position: fixed;
+      inset: 0;
+      width: fit-content;
+      height: fit-content;
+      margin: auto;
+      border: solid;
+      padding: 0.25em;
+      overflow: auto;
+      color: CanvasText;
+      background-color: Canvas;
+    }
+    ```
+
 - you can style it with your own CSS when the popover is closed or open with the popover selectors
--
   ```css
     [popover] {
       @apply px-6 py-6 min-w-[50%] min-h-[50%] to-background-500 bg-background-900 rounded-3xl shadow-xl shadow-background-600/20 inset-[unset] right-4 bottom-32;
@@ -100,17 +98,16 @@ The popover API is one of my favorite new HTML features. It makes building inter
     }
   
   ```
+
 - You can also style the background of a popover with the ::backdrop psuedo element selector
--
   ```css
   ::backdrop {
     backdrop-filter: blur(3px);
   }
   
   ```
--
+
 - You can use CSS selectors to show and hide different icons when the popover is visible and when the popover is hidden
--
   ```css
     [popover] ~ div [popovertarget="menu-popover"] {
       .open-menu-icon {
@@ -132,9 +129,8 @@ The popover API is one of my favorite new HTML features. It makes building inter
       }
     }
   ```
--
+
 - You can also animate the popover using an animation keyframe, you will only be able to animate the entrance with this method though because it will set display to none when exiting immediately
--
   ```css
   [popover]:popover-open {
       animation: flip-in-hor-bottom 250ms cubic-bezier(0.25, 0.46, 0.45, 0.94)
@@ -166,6 +162,5 @@ The popover API is one of my favorite new HTML features. It makes building inter
           }
         }
   ```
--
+
 - You can also use CSS transitions to animate popovers but it will only work on browsers that support using transitions with the display property: https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using#animating_popovers
--

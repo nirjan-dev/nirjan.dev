@@ -20,8 +20,8 @@ const blogLoader: Loader = {
       ...context,
       store: {
         ...store,
-        // Astro loads files concurrently. Check at write time, before a new
-        // slug.md can replace slug/index.mdx or vice versa. Allow renames.
+        // Astro loads files concurrently. Check at write time, before one
+        // format can replace the other at the same URL. Allow renames.
         set(entry) {
           const previous = store.get(entry.id)?.filePath;
           if (previous && previous !== entry.filePath && existsSync(new URL(previous, config.root))) {
@@ -79,7 +79,7 @@ const courses = defineCollection({
 });
 
 const featuredPosts = defineCollection({
-  loader: glob({ base: "./src/content/featured", pattern: "**/*.{md,mdx}" }),
+  loader: glob({ base: "./src/content/featured", pattern: "**/*.md" }),
   schema: z.object({
     featuredPosts: z.array(text),
   }),

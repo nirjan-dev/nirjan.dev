@@ -27,7 +27,7 @@ The development server runs at `http://localhost:4321`.
 - `src/utils/personSchema.ts`: structured person metadata; keep its title and description aligned with the profile pages.
 - `src/layouts/PageLayout.astro`: shared layout and website schema.
 - `/blog`, `/notes` and `/learning` show recent writing. Add `/tags` for the full tag directory or `/tags/javascript` for a single topic. Page one uses the base URL; later pages use `/page/2`, `/page/3` and so on, including within tags. Reserve `tags/` and `page/` for navigation, plus `standalone/` and `courses/` under Learning.
-- `src/content/blog/`: new Markdown posts and historical MDX articles. See [Writing a blog post](#writing-a-blog-post).
+- `src/content/blog/`: Markdown articles and their images. See [Writing a blog post](#writing-a-blog-post).
 - Sveltia saves drafts on public GitHub branches. Keep private material out of this repository. Use a quoted ISO `publishDate` for writing and optionally `updateDate`, `series`, `source`, `seoTitle` or `seoDescription`.
 - `src/content/notes/`: quick Markdown notes. In Sveltia only the body is required. Title and tags are optional. `/notes` shows five full notes at a time, newest first.
 - `src/content/learning/`: reference notes and course lessons. Include a title and Markdown body. The site derives missing excerpts, groups topics by tag, and lists recently updated notes first. `/learning/standalone` shows only notes without a course. A nested file `learning/databases/sqlite/indexes.md` maps to `/learning/databases/sqlite/indexes`.
@@ -44,7 +44,7 @@ Keep experience claims scoped to the actual work: 7+ years refers to overall sof
 
 In Sveltia, start a new blog post, enter a title and write the body. The editor supplies the publication date. Upload images in the Markdown editor and add descriptive alt text. The site uses the opening text as the summary unless you supply an `excerpt`. Tags are optional, and the site’s default sharing image works without `ogImage`.
 
-To write by hand, save `src/content/blog/my-first-post.md` for `/blog/my-first-post`:
+To write by hand, save `src/content/blog/my-first-post/index.md` for `/blog/my-first-post`:
 
 ```md
 ---
@@ -55,13 +55,15 @@ publishDate: "2026-01-20"
 Here’s what I learned while building my first prototype.
 ```
 
-Put uploaded files in `public/media/writing/` and link them as `![Prototype on the workbench](/media/writing/prototype.webp)`. Keep existing `src/content/blog/<slug>/index.mdx` articles and their local assets together. Don’t reuse their slugs for Markdown posts.
+Keep images beside `index.md` and link them as `![Prototype on the workbench](./prototype.webp)`. Astro optimizes these images. Notes and learning uploads still use `/media/writing/`.
+
+For an article that needs imported components, use `index.mdx` **instead of** `index.md`. Edit MDX in Git, not Sveltia. Both formats use the same blog URLs, so each slug must be unique.
 
 ## Deleting content
 
 Delete the entry in Sveltia or remove its source file. Before deleting a course, move or delete its lessons, or remove both `course` and `order` to keep them as standalone notes. Check hand-written links and remove images only if no other entry uses them.
 
-The homepage skips deleted and draft posts, even when listed in `src/content/featured/index.mdx`. Remove stale slugs there before reusing them for unrelated posts.
+The homepage skips deleted and draft posts, even when listed in `src/content/featured/index.md`. Remove stale slugs there before reusing them for unrelated posts.
 
 ## Monthly newsletter
 

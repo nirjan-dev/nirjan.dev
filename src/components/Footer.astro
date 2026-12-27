@@ -1,53 +1,23 @@
 ---
-import { Icon } from "astro-icon/components";
-import SiteLinks from "~/components/SiteLinks.astro";
-
-const socialLinks = [
-  {
-    name: "GitHub",
-    url: "https://github.com/nirjan-dev",
-    icon: "mdi:github",
-  },
-  {
-    name: "Bluesky",
-    url: "https://bsky.app/profile/nirjan.dev",
-    icon: "line-md:bluesky-filled",
-  },
-  {
-    name: "LinkedIn",
-    url: "https://www.linkedin.com/in/nirjankhadka",
-    icon: "mdi:linkedin",
-  },
-  {
-    name: "RSS",
-    url: "/rss.xml",
-    icon: "mdi:rss",
-  },
+import { Icon } from 'astro-icon/components';
+const profiles = [
+  ['GitHub','https://github.com/nirjan-dev','mdi:github'],
+  ['Bluesky','https://bsky.app/profile/nirjan.dev','line-md:bluesky-filled'],
+  ['LinkedIn','https://www.linkedin.com/in/nirjankhadka','mdi:linkedin'],
+  ['Newsletter','/newsletter','mdi:email-outline'],
+  ['RSS','/rss.xml','mdi:rss'],
 ];
 ---
-
-<footer class="bg-primary-950 mt-8 text-copy-300 py-4 md:py-6 px-2">
-  <div class="container mx-auto text-center">
-    <nav aria-label="Footer">
-      <SiteLinks footer />
-    </nav>
-    <ul class="flex items-center justify-center">
-      {
-        socialLinks.map((link) => (
-          <li>
-            <a
-              class="px-3 py-2 leading-none text-xl  md:text-2xl inline-block"
-              href={link.url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span class="sr-only">{link.name}</span>
-              <Icon name={link.icon} />
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-    <p>© 2018-present Nirjan Khadka. All Rights Reserved.</p>
-  </div>
+<footer class="shell">
+  <p>My public inbox: <a href="mailto:hi@nirjan.dev">hi@nirjan.dev</a></p>
+  <ul>
+    {profiles.map(([name,url,icon]) => <li><a href={url} data-astro-reload={url === '/newsletter'}><Icon name={icon} aria-hidden="true" /> {name}</a></li>)}
+  </ul>
 </footer>
+<style>
+  footer, ul, li a { display:flex; align-items:center; flex-wrap:wrap; }
+  footer { justify-content:space-between; gap:1rem; border-top:1px solid var(--line); padding:2rem 0 2.75rem; color:var(--muted); font-size:.95rem; }
+  ul { gap:.5rem 1.2rem; }
+  li a { gap:.32rem; color:var(--text); padding:.35rem 0; }
+  li svg { color:var(--muted); font-size:1.14rem; }
+</style>

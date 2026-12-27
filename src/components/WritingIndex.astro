@@ -1,110 +1,132 @@
 ---
-import PageLayout from "~/layouts/PageLayout.astro";
-import WritingDates from "~/components/WritingDates.astro";
-import ShortNote from "~/components/ShortNote.astro";
-import { personSchema } from "~/utils/personSchema";
-import { getWriting, sectionNames, writingSEO, type Section, type Writing } from "~/utils/writing";
+import { Icon } from 'astro-icon/components';
+import PageLayout from '~/layouts/PageLayout.astro';
+import WritingDates from '~/components/WritingDates.astro';
+import WritingNav from '~/components/WritingNav.astro';
+import ShortNote from '~/components/ShortNote.astro';
+import Pagination from '~/components/Pagination.astro';
+import { personSchema } from '~/utils/personSchema';
+import { sectionNames, writingSEO } from '~/utils/writing';
+import { modified, pageUrl, type Archive } from '~/utils/archives';
 
-interface Props {
-  section: Section;
-  tag?: string;
-  posts?: Writing[];
-}
-
-const { section, tag } = Astro.props;
-const posts = Astro.props.posts ?? (await getWriting()).filter((post) => post.collection === section);
-const modified = ({ data }: Writing) => (data.updateDate ?? data.publishDate).getTime();
-if (section === "learning") posts.sort((a, b) => modified(b) - modified(a));
-const topics = new Map<string, number>();
-if (!tag) {
-  for (const { data } of posts) {
-    for (const topic of data.tags) topics.set(topic, (topics.get(topic) ?? 0) + 1);
-  }
-}
+type Props = Archive;
+const { section, view, tag, topics, posts, page, pages, total, base } = Astro.props;
 const name = sectionNames[section];
+const directory = view === 'tags' && !tag;
 const intro = {
-  blog: "Longer posts on software development, from debugging JavaScript to making the web more accessible, and my yearly reviews.",
-  notes: "Short tips, discoveries and things I learned while writing software.",
-  learning: "Notes and explanations I revisit as I learn more about a topic.",
+  blog: 'Longer posts on software development, from debugging JavaScript to making the web more accessible, and my yearly reviews.',
+  notes: 'Short tips, discoveries and things I learned while writing software.',
+  learning: 'Notes from my own experiments and the courses I’m working through.',
 }[section];
-const heading = tag ? `All ${section === "blog" ? "posts" : "notes"} tagged with "${tag}"` :
-  section === "blog" ? "Welcome to Nirjan's blog" : name;
-const seo = writingSEO(
-  tag ? `/${section}/tags/${tag}` : `/${section}`,
-  tag ? `#${tag} · ${name} | Nirjan Khadka` : section === "blog" ? "Nirjan's Coding & Tech Blog" : `${name} | Nirjan Khadka`,
-  tag ? `Writing about ${tag} in the ${name} section of Nirjan Khadka’s site.` : intro
-);
+const heading = tag ? `#${tag}` : directory ? 'Browse by tag' : view === 'standalone' ? 'Standalone notes' : name;
+const description = tag ? `${name} entries tagged ${tag}.` : directory ? `Explore ${name.toLowerCase()} by topic.` :
+  view === 'standalone' ? 'Learning notes that aren’t part of a course.' : intro;
+const title = view === 'recent' ? (section === 'blog' ? "Nirjan's Coding & Tech Blog" : name) : `${heading} · ${name}`;
+const seo = writingSEO(pageUrl(base, page), `${title}${page > 1 ? ` · Page ${page}` : ''} | Nirjan Khadka`, description);
 const lastModified = posts.reduce((latest, post) => Math.max(latest, modified(post)), -Infinity);
+const popular = section === 'notes' && view === 'recent'
+  ? topics.toSorted((a, b) => b.count - a.count).slice(0, 5) : [];
+const noun = section === 'blog' ? 'post' : 'note';
 ---
 
 <PageLayout
   seo={seo}
-  schemaGraphItems={[
-    {
-      "@type": section === "blog" && !tag ? "Blog" : "CollectionPage",
-      url: seo.canonical,
-      name: seo.title,
-      description: seo.description,
-      inLanguage: "en-US",
-      dateModified: posts.length ? new Date(lastModified).toISOString() : undefined,
-      author: personSchema,
-    },
-  ]}
+  schemaGraphItems={[{
+    '@type': section === 'blog' && view === 'recent' ? 'Blog' : 'CollectionPage',
+    url: seo.canonical,
+    name: seo.title,
+    description: seo.description,
+    inLanguage: 'en-US',
+    dateModified: posts.length ? new Date(lastModified).toISOString() : undefined,
+    author: personSchema,
+  }]}
 >
-  <div class="max-w-prose mx-auto py-6 [overflow-wrap:anywhere]">
-    <div class="text-center grid gap-4 mb-8">
-      <h1 class="text-3xl md:text-4xl font-bold">{heading}</h1>
-      {!tag && <p class="text-lg">{intro}</p>}
-      <div class="flex flex-wrap justify-center gap-x-5 gap-y-2 font-bold">
-        {tag && <a href={`/${section}`}>{section === "blog" ? "View all posts" : `Back to ${name}`}</a>}
-        {section === "learning" && <a class="underline underline-offset-4" href="/learning/courses">Course notes</a>}
-        <a href={`/${section}/rss.xml`}>{name} RSS</a>
-        <a href="/rss.xml">All writing RSS</a>
-      </div>
-      {topics.size > 0 && (
-        <nav aria-label="Topics">
-          <ul class="flex flex-wrap justify-center gap-2">
-            {[...topics.keys()].sort().map((topic) => (
-              <li>
-                <a class="block py-1 px-3 rounded-full bg-background-500 text-primary-200" href={`/${section}/tags/${topic}`}>
-                  #{topic} <span class="text-sm text-copy-600">{topics.get(topic)}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-    </div>
-    {posts.length ? (
+  <div class="measure">
+    <header>
+      <p class="eyebrow">{view === 'recent' ? 'Notebook' : <a href={`/${section}`}>{name}</a>}</p>
+      <h1 class="page-title">{heading}</h1>
+      {!tag && !directory && <p class="intro">{description}</p>}
+      <WritingNav section={section} active={view} />
+    </header>
+    {directory ? (
+      topics.length ? (
+        <ul class="directory">
+          {topics.map(({ tag, count }) => (
+            <li><a href={`/${section}/tags/${tag}`}>
+              <strong>#{tag}</strong><span>{count} {noun}{count !== 1 && 's'}</span>
+            </a></li>
+          ))}
+        </ul>
+      ) : <p>No tags yet. <a href={`/${section}`}>Browse {name}</a></p>
+    ) : posts.length ? (
       <section>
-        <h2 class="text-2xl font-bold mb-4">
-          {section === "learning" ? "Recently updated" : section === "blog" ? "All Posts" : "Latest notes"}
-        </h2>
-        {section === "notes" ? (
+        {popular.length > 0 && (
+          <nav aria-label="Popular tags" class="popular">
+            {popular.map(({ tag }) => <a href={`/notes/tags/${tag}`}>#{tag}</a>)}
+            <a href="/notes/tags">All tags ({topics.length}) <Icon name="mdi:arrow-right" aria-hidden="true" /></a>
+          </nav>
+        )}
+        <div class="summary">
+          <h2 class="eyebrow">
+            {tag ? `${total} ${noun}${total === 1 ? '' : 's'}` : section === 'learning' ? 'Recently updated' : section === 'blog' ? 'Latest posts' : 'Latest notes'}
+          </h2>
+          {pages > 1 && <span>Page {page} of {pages}</span>}
+        </div>
+        {section === 'notes' ? (
           <div class="divide-y divide-background-400">
             {posts.map((post) => <ShortNote post={post} />)}
           </div>
         ) : (
-          <ul class="grid gap-6">
+          <ul class="entries">
             {posts.map(({ id, data, courseTitle }) => (
-              <li class="grid gap-1 min-w-0">
-                {data.course && (
-                  <a class="text-sm text-primary-200" href={`/learning/courses/${data.course}`}>
-                    {courseTitle} · Lesson {data.order}
+              <li class="grid gap-3 min-w-0">
+                {section === 'learning' && (data.course ? (
+                  <a class="kind" href={`/learning/courses/${data.course}`}>
+                    <Icon name="mdi:school-outline" aria-hidden="true" />{courseTitle} · Lesson {data.order}
                   </a>
-                )}
-                <h3 class="text-xl font-bold"><a href={`/${section}/${id}`}>{data.title}</a></h3>
+                ) : (
+                  <a class="kind standalone" href="/learning/standalone">
+                    <Icon name="mdi:note-outline" aria-hidden="true" />Standalone note
+                  </a>
+                ))}
+                <h3><a href={`/${section}/${id}`}>{data.title}</a></h3>
                 <WritingDates publishDate={data.publishDate} updateDate={data.updateDate} />
                 <p>{data.excerpt}</p>
               </li>
             ))}
           </ul>
         )}
+        {pages > 1 && <Pagination base={base} page={page} pages={pages} />}
       </section>
     ) : (
-      <p class="rounded-lg bg-background-600 p-5 text-center [&_a]:underline">
-        Nothing published here yet. {section !== "blog" && <a href="/blog">Browse the blog</a>}
-      </p>
+      <p>Nothing published here yet. {section !== 'blog' && <a href="/blog">Browse the blog</a>}</p>
     )}
+    <footer>
+      <a href={`/${section}/rss.xml`}><Icon name="mdi:rss" aria-hidden="true" />{name} RSS</a>
+      <a href="/rss.xml">All writing RSS</a>
+    </footer>
   </div>
 </PageLayout>
+
+<style>
+  header { margin-bottom:1.75rem; }
+  .directory { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(18rem,100%),1fr)); column-gap:2rem; }
+  .directory a,.summary { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; }
+  .directory a { padding-block:1rem; border-bottom:1px solid var(--line); }
+  .directory span,.summary span { flex:none; color:var(--muted); font:.85rem var(--mono); }
+  .popular,footer { display:flex; flex-wrap:wrap; gap:.4rem 1.1rem; }
+  .popular { font:.87rem/1.6 var(--mono); margin-bottom:1.75rem; }
+  .popular a,footer a,.kind { display:inline-flex; align-items:center; gap:.5rem; min-height:1.65rem; }
+  .popular a:last-child { color:var(--ink); }
+  .summary { margin-bottom:1.25rem; }
+  .entries { padding-bottom:2rem; }
+  .entries li + li { border-top:1px solid var(--line); margin-top:1.9rem; padding-top:1.9rem; }
+  .entries li > p { font-size:1.08rem; line-height:1.7; }
+  .kind { width:fit-content; color:var(--peach); font:.88rem/1.55 var(--mono); }
+  .kind svg { flex:none; font-size:1.2rem; }
+  .standalone { color:var(--mint); }
+  h3 { font-size:clamp(1.35rem,3vw,1.65rem); }
+  h3 a { color:var(--ink); }
+  h3 a:hover { color:var(--accent); }
+  footer { margin-top:2rem; font-weight:580; }
+</style>

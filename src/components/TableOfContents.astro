@@ -1,224 +1,125 @@
 ---
-import { Icon } from "astro-icon/components";
+import type { MarkdownHeading } from "astro";
 
-const { headings } = Astro.props;
-
-const toc = buildToc(headings);
-
-interface Heading {
-  depth: number;
-  text: string;
-  slug: string;
+interface Props {
+  headings: MarkdownHeading[];
 }
 
-interface tocItem extends Heading {
-  subheadings: tocItem[];
-}
-function buildToc(headings: Heading[]) {
-  const toc: tocItem[] = [];
-  const parentHeadings = new Map();
-
-  headings.forEach((h) => {
-    const heading = { ...h, subheadings: [] };
-    parentHeadings.set(heading.depth, heading);
-
-    if (heading.depth === 2) {
-      toc.push(heading);
-    } else {
-      parentHeadings.get(heading.depth - 1).subheadings.push(heading);
-    }
-  });
-
-  return toc;
+const sections: { heading: MarkdownHeading; children: MarkdownHeading[] }[] = [];
+for (const heading of Astro.props.headings) {
+  const parent = sections.at(-1);
+  if (heading.depth === 3 && parent?.heading.depth === 2) {
+    parent.children.push(heading);
+  } else {
+    sections.push({ heading, children: [] });
+  }
 }
 ---
 
-<div class="hidden lg:block">
-  <h2 class="text-xl md:text-2xl font-bold mb-1 mt-4">Table of Contents</h2>
-  <nav id="toc" aria-label="Table of Contents List" class="mb-6">
-    <ul>
-      {
-        toc.map((heading) => (
-          <li>
-            <a
-              class="md:text-lg py-1 inline-block text-primary-200 font-medium"
-              href={`#${heading.slug}`}
-            >
-              {heading.text}
-            </a>
-            {heading.subheadings.length > 0 && (
-              <ul class="ml-4">
-                {heading.subheadings.map((subheading) => (
-                  <li>
-                    <a
-                      class="text-sm md:text-base py-1 inline-block text-primary-200 font-medium"
-                      href={`#${subheading.slug}`}
-                    >
-                      {subheading.text}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))
-      }
-    </ul>
-  </nav>
-</div>
-
-<div class="lg:hidden toc-headroom">
-  <div popover id="toc-popover">
-    <h2 class="text-xl font-bold text-copy-50 text-center mb-2">
-      Table of Contents
-    </h2>
-    <nav
-      id="toc-mobile"
-      aria-label="Table of Contents List for mobile only"
-      class="mb-6"
-    >
-      <ul>
-        {
-          toc.map((heading) => (
-            <li>
-              <a
-                class="md:text-lg py-1 inline-block text-primary-200 font-medium"
-                href={`#${heading.slug}`}
-              >
-                {heading.text}
-              </a>
-              {heading.subheadings.length > 0 && (
-                <ul class="ml-4">
-                  {heading.subheadings.map((subheading) => (
-                    <li>
-                      <a
-                        class="text-sm md:text-base py-1 inline-block text-primary-200 font-medium"
-                        href={`#${subheading.slug}`}
-                      >
-                        {subheading.text}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
-  </div>
-
-  <button
-    popovertarget="toc-popover"
-    class="inline-block float-right mr-10 mb-32 0 bg-primary-800 rounded-full p-3 shadow-lg shadow-primary-800/50"
-  >
-    <span class="sr-only">Menu</span>
-    <Icon name="mdi:table-of-contents" class="open-menu-icon w-6 h-6" />
-    <Icon name="mdi:close" class="close-menu-icon w-6 h-6" />
-  </button>
-</div>
+<nav aria-label="Table of contents">
+  <details id="toc">
+    <summary class="eyebrow">On this page</summary>
+    <ol>
+      {sections.map(({ heading, children }) => (
+        <li>
+          <a href={`#${heading.slug}`}>{heading.text}</a>
+          {children.length > 0 && (
+            <ol>
+              {children.map((child) => <li><a href={`#${child.slug}`}>{child.text}</a></li>)}
+            </ol>
+          )}
+        </li>
+      ))}
+    </ol>
+  </details>
+</nav>
 
 <style>
-  #toc a {
-    @apply inline-flex items-center;
-    &::before {
-      content: "";
-      @apply transition-transform origin-top inline-block w-1 h-6 scale-y-0 bg-secondary-400 mr-2;
+  nav {
+    border-block: 1px solid var(--line);
+    margin-bottom: 2rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  summary.eyebrow {
+    display: list-item;
+    padding-block: 0.875rem;
+    cursor: pointer;
+  }
+
+  details > ol {
+    padding-bottom: 1rem;
+  }
+
+  ol ol {
+    padding-left: 1rem;
+    border-left: 1px solid var(--line);
+    font-size: 0.875rem;
+  }
+
+  nav a {
+    display: block;
+    padding-block: 0.375rem;
+    color: var(--muted);
+  }
+
+  nav a:hover, nav a:focus-visible, nav a.active {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (min-width: 64rem) {
+    nav {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      position: sticky;
+      top: 2rem;
+      align-self: start;
+      max-height: calc(100dvh - 4rem);
+      overflow-y: auto;
+      padding-inline: 1.5rem 0.5rem;
+      border: 0;
+      border-left: 1px solid var(--line);
     }
-  }
 
-  #toc a.active {
-    @apply text-secondary-400 border-secondary-400;
-
-    &::before {
-      @apply scale-y-100;
-    }
-  }
-
-  /* Headroom */
-  .toc-headroom {
-    @apply will-change-transform transition-transform fixed bottom-0 left-0 w-full;
-  }
-  .headroom--pinned {
-    @apply translate-y-0;
-  }
-  .headroom--unpinned {
-    @apply translate-y-full md:-translate-y-full;
-  }
-
-  /* TOC popover */
-
-  [popover] ~ [popovertarget="toc-popover"] {
-    .open-menu-icon {
-      @apply inline-block;
+    summary.eyebrow {
+      padding-top: 0.25rem;
     }
 
-    .close-menu-icon {
-      @apply hidden;
+    nav :focus-visible {
+      outline-offset: -1px;
     }
-  }
-
-  [popover]:popover-open ~ [popovertarget="toc-popover"] {
-    .open-menu-icon {
-      @apply hidden;
-    }
-
-    .close-menu-icon {
-      @apply inline-block;
-    }
-  }
-
-  [popover] {
-    @apply min-w-[50%] to-background-500 bg-background-900 rounded-3xl shadow-xl shadow-background-600/20 inset-[unset] max-h-[60svh]  bottom-52 flex-col px-2 pt-6 inset-x-[revert];
-  }
-
-  /* animating the popover */
-
-  [popover]:popover-open {
-    animation: flip-in-hor-bottom 250ms cubic-bezier(0.25, 0.46, 0.45, 0.94)
-      both;
   }
 </style>
 
 <script>
-  import Headroom from "headroom.js";
+  document.addEventListener("astro:page-load", () => {
+    const toc = document.querySelector<HTMLDetailsElement>("#toc");
+    if (!toc) return;
+    const wide = window.matchMedia("(min-width: 64rem)");
+    const sync = () => { toc.open = wide.matches; };
+    sync();
+    wide.addEventListener("change", sync);
 
-  addIntersectionObserverForTOC();
-
-  const headroomElement = document.querySelector(".toc-headroom");
-  const tocLinks = document.querySelectorAll("#toc a");
-
-  tocLinks.forEach((link) => {
-    link.addEventListener("click", () => {
-      (
-        document.querySelector("#toc-popover:popover-open") as any
-      )?.hidePopover();
+    const links = new Map<Element, HTMLAnchorElement>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        links.get(entry.target)?.classList.toggle("active", entry.isIntersecting);
+      }
     });
-  });
-
-  if (headroomElement) {
-    const headroom = new Headroom(headroomElement);
-    headroom.init();
-  }
-
-  function addIntersectionObserverForTOC() {
-    const observer = new IntersectionObserver((headings) => {
-      headings.forEach((heading) => {
-        const id = heading.target.getAttribute("id");
-
-        const link = document.querySelector(`#toc a[href="#${id}"]`);
-        if (!link) return;
-
-        const addRemove = heading.intersectionRatio > 0 ? "add" : "remove";
-
-        link.classList[addRemove]("active");
-      });
-    });
-
-    document
-      .querySelectorAll("#toc-article h2, #toc-article h3")
-      .forEach((heading) => {
+    for (const link of toc.querySelectorAll("a")) {
+      const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+      if (heading) {
+        links.set(heading, link);
         observer.observe(heading);
-      });
-  }
+      }
+    }
+    document.addEventListener("astro:before-swap", () => {
+      wide.removeEventListener("change", sync);
+      observer.disconnect();
+    }, { once: true });
+  });
 </script>

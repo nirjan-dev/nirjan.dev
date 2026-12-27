@@ -22,22 +22,37 @@ The development server runs at `http://localhost:4321`.
 
 ## Content locations
 
-- `src/pages/index.astro` and `src/pages/about.astro`: current positioning and recent work. The About page curates public project code and working entry points; keep descriptions scoped to implemented behaviour.
-- `src/pages/contact.astro`: contact details and the existing Web3Forms contact form. Public email: `hi@nirjan.dev`.
+- `src/pages/index.astro` and `src/pages/about.astro`: introduction and recent work. `/projects` links to code and working examples.
+- Contact: the public inbox is `hi@nirjan.dev`. Readers can reply by email or reach `@nirjan.dev` on Bluesky. Vercel redirects old `/contact` links to `/about`.
 - `src/utils/personSchema.ts`: structured person metadata; keep its title and description aligned with the profile pages.
 - `src/layouts/PageLayout.astro`: shared layout and website schema.
-- `src/pages/blog.astro` and `src/pages/blog/tags/[...tag].astro`: blog listing metadata and navigation.
+- `/blog`, `/notes` and `/learning` show recent writing. Add `/tags` for the full tag directory or `/tags/javascript` for a single topic. Page one uses the base URL; later pages use `/page/2`, `/page/3` and so on, including within tags. Reserve `tags/` and `page/` for navigation, plus `standalone/` and `courses/` under Learning.
 - `src/content/blog/`: historical MDX articles and their assets. Profile updates should not rewrite historical posts.
 - Sveltia saves drafts on public GitHub branches. Keep private material out of this repository. Use a quoted ISO `publishDate` for writing and optionally `updateDate`, `series`, `source`, `seoTitle`, `seoDescription` or `ogImage`. Blog posts also need `title`, `excerpt` and `tags`. Assets referenced under `/media/writing/` belong in `public/media/writing/`.
-- `src/content/notes/`: quick Markdown notes. In Sveltia only the body is required. Title and tags are optional. `/notes` shows the complete text, newest first.
-- `src/content/learning/`: reference notes and course lessons. Include a title and Markdown body. The site derives missing excerpts, groups topics by tag, and lists recently updated notes first. A nested file `learning/databases/sqlite/indexes.md` maps to `/learning/databases/sqlite/indexes`.
+- `src/content/notes/`: quick Markdown notes. In Sveltia only the body is required. Title and tags are optional. `/notes` shows five full notes at a time, newest first.
+- `src/content/learning/`: reference notes and course lessons. Include a title and Markdown body. The site derives missing excerpts, groups topics by tag, and lists recently updated notes first. `/learning/standalone` shows only notes without a course. A nested file `learning/databases/sqlite/indexes.md` maps to `/learning/databases/sqlite/indexes`.
 - `src/content/courses/`: one Markdown overview per course with `title`, `totalLessons` and optional `provider`, `instructor`, `source` and description. Publish it before selecting it on learning notes. Set `course` to the overview filename without `.md` and `order` to a unique lesson number from 1 to `totalLessons`. Set `completed: false` for unfinished lessons. Progress at `/learning/courses` counts finished lessons, not the highest lesson number. Lessons keep their `/learning/` URLs as their order changes.
-- `/search` searches published writing and course overviews locally. `isDraft: true` hides an entry from the site, not from GitHub; hiding a course also hides its lessons.
+- `/search` searches published writing and course overviews locally. Open it with Ctrl+K or Cmd+K. `isDraft: true` hides an entry from the site, not from GitHub; hiding a course also hides its lessons.
 - `/rss.xml` combines public writing. `/blog/rss.xml`, `/notes/rss.xml` and `/learning/rss.xml` are section feeds.
-- `src/content/featured/`: homepage featured-post selection.
+- The homepage lists the five most recent entries across sections. `src/content/featured/` adds selected blog posts without repeating recent entries.
+- The homepage animation follows two experiments on a homemade computer: moving the sun and making stars twinkle. Use the pause control or your device’s reduced-motion setting for a still illustration.
 - `public/`: static assets; `astro.config.ts` sets the canonical site to `https://nirjan.dev`.
 
 Keep experience claims scoped to the actual work: 7+ years refers to overall software development, not time using Go or any cloud provider. Do not present AWS coursework as production experience.
+
+## Monthly newsletter
+
+`pnpm newsletter:preview` builds the site, initializes local D1 and serves both the site and signup Worker at `http://localhost:8787/newsletter` using Wrangler. Use a test address. No Cloudflare login or email delivery is needed. The local build posts to `/signup`, so use Wrangler, not `pnpm preview`, to test the form. `pnpm build` restores the normal site with signup closed.
+
+Local preview uses Cloudflare’s Turnstile test keys. The widget and server verification need internet access, but no live credentials. For production, restrict the Turnstile widget to `nirjan.dev`, set `PUBLIC_TURNSTILE_SITE_KEY` for the site build, and store `TURNSTILE_SECRET` only as a Worker secret. Never commit keys or put the secret in site build variables.
+
+Run `pnpm test:newsletter` for the Worker tests. Preview requests stay in a per-user database outside the shared checkout. Existing test data in `newsletter/.wrangler` is left untouched. To inspect local requests from `newsletter/`:
+
+```sh
+pnpm dlx wrangler@4.177.0 d1 execute nirjan-newsletter --local --persist-to "${XDG_STATE_HOME:-$HOME/.local/state}/nirjan-newsletter" --command 'SELECT email, name, status, requested_at FROM newsletter_signups'
+```
+
+Requests stay pending until the reader confirms. There is no sender yet. Duplicate requests leave existing consent and unsubscribe status untouched. Keep `.wrangler/` and exports private. Before enabling `NEWSLETTER_SIGNUP=production`, provision D1, apply `newsletter/schema.sql`, bind the database as `DB`, and deploy the Worker at `letters.nirjan.dev` with rate limiting. Only `https://nirjan.dev` can submit to that endpoint from a browser. Never enable `LOCAL_PREVIEW` on a deployed Worker.
 
 ## Deployment
 

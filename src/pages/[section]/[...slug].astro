@@ -1,0 +1,19 @@
+---
+import type { GetStaticPaths } from 'astro';
+import WritingArticle from '~/components/WritingArticle.astro';
+import WritingIndex from '~/components/WritingIndex.astro';
+import { articlePaths, sections, type ArticleProps } from '~/utils/writing';
+import { archivePaths, type Archive } from '~/utils/archives';
+
+export const getStaticPaths = (async () => {
+  const articles = await articlePaths();
+  const posts = articles.map(({ props }) => props.post);
+  const archives = sections.flatMap((section) => archivePaths(section, posts));
+  return [...archives, ...articles];
+}) satisfies GetStaticPaths;
+
+type Props = ArticleProps | Archive;
+const props = Astro.props;
+---
+
+{'post' in props ? <WritingArticle {...props} /> : <WritingIndex {...props} />}

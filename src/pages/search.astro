@@ -10,15 +10,16 @@ const description = "Search blog posts, short notes, learning notes, courses and
 ---
 
 <PageLayout seo={writingSEO("/search", "Search | Nirjan Khadka", description)}>
-  <div class="max-w-prose mx-auto py-6 [overflow-wrap:anywhere]">
-    <h1 class="text-center text-3xl md:text-4xl font-bold mb-4">Search</h1>
-    <p class="text-center text-lg mb-6">{description}</p>
+  <div class="measure">
+    <p class="eyebrow">Writing index</p>
+    <h1 class="page-title">Search</h1>
+    <p class="intro">{description}</p>
     <search>
       <label for="writing-query" class="font-bold">Words or tags</label>
       <input
         id="writing-query"
         type="search"
-        class="mt-2 w-full rounded-lg bg-background-600 border-copy-600 p-3 focus:border-secondary-400 focus:ring-secondary-400"
+        class="field"
         aria-controls="writing-results"
         disabled
       />
@@ -118,6 +119,7 @@ const description = "Search blog posts, short notes, learning notes, courses and
 
     input.value = url.searchParams.get("q") ?? "";
     input.disabled = false;
+    input.focus({ preventScroll: true });
     input.addEventListener("input", () => {
       search();
       const query = input.value.trim();

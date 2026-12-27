@@ -1,5 +1,13 @@
 import { expect, test } from "@playwright/test";
 
+test("keyboard search is ready to type after navigating from the homepage", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Control+k");
+  await expect(page.getByRole("searchbox")).toBeFocused();
+  await page.keyboard.type("turborepo");
+  await expect(page.getByRole("link", { name: /Migrating my site/ })).toBeVisible();
+});
+
 test("search matches all words across the article and restores the query on return", async ({ page }) => {
   await page.goto("/search");
   const input = page.getByRole("searchbox");

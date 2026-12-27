@@ -30,7 +30,7 @@ export default defineConfig({
   integrations: [
     mdx(),
     icon(),
-    sitemap(),
+    sitemap({ filter: (url) => !new URL(url).pathname.startsWith('/newsletter/') }),
   ],
   markdown: {
     syntaxHighlight: false,

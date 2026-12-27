@@ -1,4 +1,7 @@
 {
+  "redirects": [
+    { "source": "/contact", "destination": "/about", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",

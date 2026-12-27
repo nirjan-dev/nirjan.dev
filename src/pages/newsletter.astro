@@ -1,0 +1,75 @@
+---
+import PageLayout from '~/layouts/PageLayout.astro';
+import { writingSEO } from '~/utils/writing';
+const summary = 'One email a month about what I’m building, what I’m learning and the things I keep coming back to.';
+const mode = import.meta.env.NEWSLETTER_SIGNUP;
+const action = mode === 'local' ? '/signup' : mode === 'production' ? 'https://letters.nirjan.dev/signup' : null;
+const siteKey = mode === 'local' ? '1x00000000000000000000AA' : import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim();
+if (mode === 'production' && (!siteKey || /^[123]x0{20}/.test(siteKey))) {
+  throw new Error('Production newsletter signup requires a non-test PUBLIC_TURNSTILE_SITE_KEY.');
+}
+---
+<PageLayout seo={writingSEO('/newsletter', 'Nirjan’s Field Notes · Monthly newsletter', summary)} turnstile={!!action}>
+  <section class="measure">
+    <p class="eyebrow">Newsletter / Monthly</p>
+    <h1 class="page-title">Nirjan’s Field Notes</h1>
+    <p class="intro">{summary}</p>
+    <p>Think of it as a letter from my desk. A bug I finally understood, a small change to my homelab, or a book worth making time for. You can always hit reply.</p>
+    {action ? (
+      <>
+        {mode === 'local' && <p class="preview">Local preview. Use a test address. Nothing will be sent.</p>}
+        <form action={action} method="post" data-astro-reload>
+          <label>Email address<input class="field" name="email" type="email" required maxlength="254" autocomplete="email" /></label>
+          <label>Name <span>(optional)</span><input class="field" name="name" maxlength="80" autocomplete="name" /></label>
+          <label hidden>Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label>
+          <label class="consent"><input type="checkbox" name="consent" value="yes" required /> I’d like to receive Nirjan’s Field Notes once a month.</label>
+          <div
+            class="cf-turnstile"
+            data-sitekey={siteKey}
+            data-action="newsletter"
+            data-theme="dark"
+            data-size="flexible"
+            data-callback="signupVerified"
+            data-error-callback="signupRetry"
+            data-expired-callback="signupRetry"
+            data-timeout-callback="signupRetry"
+          ></div>
+          <p id="signup-status" role="status">If the Cloudflare security check doesn’t appear, allow JavaScript and reload this page.</p>
+          <button type="submit" id="signup-submit" disabled>Request signup</button>
+        </form>
+        <script is:inline>
+          const submit = document.getElementById('signup-submit');
+          const message = document.getElementById('signup-status');
+          Object.assign(window, {
+            signupVerified() {
+              submit.disabled = false;
+              message.textContent = 'Security check complete.';
+            },
+            signupRetry() {
+              submit.disabled = true;
+              message.textContent = 'Security check failed or expired. Wait for a new check or reload this page to try again.';
+            },
+          });
+        </script>
+        <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" defer></script>
+        <p class="privacy">I keep your email, optional name and signup date in my own database. I’ll ask you to confirm your address before sending the first issue. To withdraw your request, email <a href="mailto:hi@nirjan.dev?subject=Remove%20my%20newsletter%20request">hi@nirjan.dev</a>.</p>
+      </>
+    ) : <p class="preview">Signups aren’t open yet.</p>}
+    <p class="privacy">Prefer a feed? <a href="/rss.xml">Subscribe via RSS</a>.</p>
+  </section>
+</PageLayout>
+<style>
+  .measure { max-width:37rem; font-size:1.08rem; }
+  form { display:grid; grid-template-columns:minmax(0,1fr); gap:1.25rem; justify-items:start; border-top:1px solid var(--line); margin-block:2rem 1.5rem; padding-top:1.65rem; }
+  .cf-turnstile { justify-self:center; width:max(100%, 300px); min-height:65px; }
+  .preview { color:var(--peach); margin-top:1.5rem; }
+  .privacy { margin-top:1rem; }
+  button { color:var(--page); background:var(--accent); padding:.75rem 1.35rem; border-radius:.5rem; font-weight:680; }
+  button:enabled:hover { background:var(--ink); }
+  button:disabled { background:var(--muted); cursor:not-allowed; }
+  label { width:100%; font-weight:600; }
+  span, .privacy, #signup-status { font-size:.96rem; font-weight:400; color:var(--muted); }
+  .consent { display:flex; gap:.75rem; font-size:1rem; font-weight:450; cursor:pointer; }
+  [type=checkbox] { margin-top:.2rem; flex:none; width:1.2rem; height:1.2rem; color:#7959ae; border-radius:.25rem; }
+  a { text-decoration:underline; }
+</style>

@@ -1,92 +1,111 @@
 ---
-import { Icon } from "astro-icon/components";
-import { Image } from "astro:assets";
-import logo from "~/assets/img/logo.svg";
-import SiteLinks from "~/components/SiteLinks.astro";
+import { Icon } from 'astro-icon/components';
+import Signature from '~/assets/img/logo.svg';
+
+const links = [
+  ['Home', '/', 'mdi:home-outline'],
+  ['Blog', '/blog', 'mdi:text-box-outline'],
+  ['Notes', '/notes', 'mdi:note-edit-outline'],
+  ['Learning', '/learning', 'mdi:book-open-page-variant-outline'],
+];
+const extras = [
+  ['Projects', '/projects', 'mdi:code-braces'],
+  ['About', '/about', 'mdi:account-outline'],
+  ['Newsletter', '/newsletter', 'mdi:email-outline'],
+];
+const menu = [
+  ['Search', '/search', 'mdi:magnify'],
+  ['Course notes', '/learning/courses', 'mdi:school-outline'],
+  ...extras,
+];
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const current = (url: string) => path === url ? 'page' : path.startsWith(url + '/') ? 'location' : undefined;
 ---
-
-<div class="py-4 md:hidden flex justify-center">
-  <Image loading="eager" height={30} src={logo} alt="Nirjan's site logo" />
-</div>
-
-<div class="headroom-selector">
-  <div class="container items-center justify-between gap-4 mx-auto py-4 px-4 hidden md:flex">
-    <Image loading="eager" height={30} src={logo} alt="Nirjan's site logo" />
-    <nav aria-label="Primary">
-      <SiteLinks />
-    </nav>
-  </div>
-
-  <div popover id="menu-popover" class="md:hidden">
-    <nav aria-label="Primary">
-      <SiteLinks mobile />
-    </nav>
-  </div>
-
-  <div class="flex justify-end mb-6 mr-6 md:hidden">
-    <button
-      popovertarget="menu-popover"
-      class="pointer-events-auto bg-primary-800 rounded-full p-3 shadow-lg shadow-primary-800/50"
-    >
-      <span class="sr-only">Menu</span>
-      <Icon name="mdi:dots-horizontal" class="open-menu-icon w-6 h-6" />
-      <Icon name="mdi:close" class="close-menu-icon w-6 h-6" />
+<nav aria-label="Primary" class="shell">
+  <a class="brand" href="/" aria-label="Nirjan Khadka, home"><Signature aria-hidden="true" /></a>
+  <div class="sections">
+    {links.map(([label, url, icon]) => (
+      <a class:list={{ mobile: url === '/' }} href={url} aria-current={current(url)}>
+        <Icon name={icon} aria-hidden="true" />{label}
+      </a>
+    ))}
+    {extras.map(([label, url]) => (
+      <a class="desktop" href={url} aria-current={current(url)} data-astro-reload={url === '/newsletter'}>{label}</a>
+    ))}
+    <button class="mobile" type="button" popovertarget="more-links" class:list={{ active: extras.some(([, url]) => current(url)) || path === '/search' }}>
+      <Icon name="mdi:dots-horizontal" aria-hidden="true" />More
     </button>
+    <div id="more-links" popover="auto">
+      {menu.map(([label, url, icon]) => (
+        <a href={url} aria-current={current(url)} data-astro-reload={url === '/newsletter'}>
+          <Icon name={icon} aria-hidden="true" />{label}
+        </a>
+      ))}
+    </div>
   </div>
-</div>
-
+  <a href="/search" class="search" aria-label="Search writing" aria-keyshortcuts="Control+k Meta+k">
+    <Icon name="mdi:magnify" aria-hidden="true" /> Search <kbd>⌘ K</kbd>
+  </a>
+</nav>
 <script>
-  import Headroom from "headroom.js";
-
-  document.addEventListener("astro:page-load", () => {
-    const element = document.querySelector<HTMLElement>(".headroom-selector");
-    if (!element) return;
-
-    const headroom = new Headroom(element);
-    headroom.init();
-    document.addEventListener("astro:before-swap", () => headroom.destroy(), { once: true });
+  import { navigate } from 'astro:transitions/client';
+  document.addEventListener('keydown', (event) => {
+    if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k' || event.altKey || event.shiftKey || event.defaultPrevented) return;
+    event.preventDefault();
+    const input = document.querySelector<HTMLInputElement>('#writing-query');
+    if (input) input.select();
+    else void navigate('/search');
+  });
+  document.addEventListener('astro:page-load', () => {
+    const key = document.querySelector('.search kbd');
+    if (key && !navigator.userAgent.includes('Macintosh')) key.textContent = 'Ctrl K';
   });
 </script>
-
 <style>
-  .headroom-selector {
-    @apply pointer-events-none md:pointer-events-auto md:bg-background-950 will-change-transform motion-safe:transition-transform md:shadow-lg fixed md:top-0 md:bottom-auto bottom-0 z-50 left-0 w-full;
-  }
-  .headroom--pinned {
-    @apply translate-y-0;
-  }
-  .headroom--unpinned:not(:focus-within):not(:has(:popover-open)) {
-    @apply translate-y-full md:-translate-y-full;
-  }
-
-  [popover] ~ div [popovertarget="menu-popover"] {
-    .open-menu-icon {
-      @apply inline-block;
+  nav,.sections,.search { display:flex; align-items:center; }
+  nav { gap:2rem; padding-block:1.45rem; border-bottom:1px solid var(--line); }
+  .brand { margin-right:auto; color:var(--ink); }
+  .brand svg { width:6.25rem; }
+  .sections { gap:clamp(1.2rem, 2.3vw, 2.1rem); }
+  .sections a { color:var(--text); font-weight:550; padding:.5rem 0; }
+  .sections a[aria-current], .sections a:hover, .brand:hover { color:var(--accent); text-decoration:none; }
+  .sections a[aria-current] { box-shadow:inset 0 -2px var(--accent); }
+  .search { color:var(--muted); gap:.45rem; border:1px solid var(--line); padding:.45rem .65rem; font-size:.93rem; border-radius:.55rem; background:var(--panel); }
+  .search:hover { color:var(--ink); border-color:var(--accent); text-decoration:none; }
+  .search svg { font-size:1.25rem; }
+  kbd { font: .74rem var(--mono); border:1px solid var(--line); border-radius:.25rem; padding:.1rem .25rem; margin-left:.4rem; }
+  .mobile, .sections svg, #more-links { display:none; }
+  @media(max-width:57rem) {
+    :global(html) {
+      --bar-height:calc(4rem + env(safe-area-inset-bottom, 0px));
+      scroll-padding-bottom:calc(var(--bar-height) + 1rem);
     }
-
-    .close-menu-icon {
-      @apply hidden;
+    :global(body) { padding-bottom:var(--bar-height); }
+    nav { padding-block:1rem; }
+    .brand svg { width:5.25rem; }
+    kbd, .sections .desktop { display:none; }
+    .sections {
+      position:fixed; inset:auto 0 0; z-index:40; height:var(--bar-height);
+      padding-bottom:env(safe-area-inset-bottom, 0px); border-top:1px solid var(--line);
+      background:var(--page); display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:0;
     }
-  }
-
-  [popover]:popover-open ~ div [popovertarget="menu-popover"] {
-    .open-menu-icon {
-      @apply hidden;
+    .sections > a:not(.desktop), .sections button {
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap:.2rem; min-height:3.5rem; padding:.25rem 0; color:var(--text);
+      font-size:clamp(.75rem, 3.4vw, .875rem); font-weight:550; line-height:1.25;
     }
-
-    .close-menu-icon {
-      @apply inline-block;
+    .sections svg { display:block; font-size:1.4rem; }
+    .sections > a[aria-current], .sections button.active, .sections:has(:popover-open) button {
+      color:var(--accent); box-shadow:inset 0 2px var(--accent);
     }
-  }
-
-  [popover] {
-    @apply pointer-events-auto py-3 min-w-[50%] bg-background-900 rounded-3xl shadow-xl shadow-background-600/20 inset-[unset] right-4 bottom-20 overflow-y-auto;
-    max-height: calc(100dvh - 6rem);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    [popover]:popover-open {
-      animation: flip-in-hor-bottom 250ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+    .sections :focus-visible { outline-offset:-3px; }
+    #more-links:popover-open {
+      display:grid; position:fixed; inset:auto 1rem calc(var(--bar-height) + .5rem) auto; margin:0;
+      width:min(18rem, 100% - 2rem); max-height:calc(100dvh - var(--bar-height) - 1rem);
+      overflow:auto; padding:.5rem; border:1px solid var(--line); border-radius:1rem;
+      background:var(--panel); box-shadow:0 1rem 3rem #0007;
     }
+    #more-links a { display:flex; align-items:center; gap:.9rem; padding:.8rem; box-shadow:none; }
+    #more-links svg { color:var(--accent); }
   }
 </style>

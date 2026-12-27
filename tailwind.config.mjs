@@ -59,9 +59,10 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["Nunito Variable", ...defaultTheme.fontFamily.sans],
+        sans: ["DM Sans Variable", ...defaultTheme.fontFamily.sans],
+        mono: ["IBM Plex Mono", ...defaultTheme.fontFamily.mono],
       },
     },
   },
-  plugins: [require("@tailwindcss/typography"), require("@tailwindcss/forms")],
+  plugins: [require("@tailwindcss/forms")],
 };

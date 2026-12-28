@@ -1,11 +1,35 @@
 ---
+import { spawnSync } from 'node:child_process';
 import { getEntry } from 'astro:content';
 import { Icon } from 'astro-icon/components';
 import Workbench from '~/components/Workbench.astro';
 import PageLayout from '~/layouts/PageLayout.astro';
-import { getWriting, sectionNames, writingSEO } from '~/utils/writing';
+import { getCourses, getWriting, sectionNames, writingSEO } from '~/utils/writing';
 
 const [posts, selection] = await Promise.all([getWriting(), getEntry('featured', 'index')]);
+// Vercel's PR comment links to the deployment root, unlike Sveltia's entry link.
+let previewPath: string | undefined;
+const branch = process.env.VERCEL_GIT_COMMIT_REF?.match(/^cms\/(posts|notes|learning|courses)\/(.+)$/);
+if (process.env.VERCEL_ENV === 'preview' && branch) {
+  const [, collection, slug] = branch;
+  const section = collection === 'posts' ? 'blog' : collection;
+  const entries = section === 'courses' ? await getCourses() : posts.filter(post => post.collection === section);
+  let entry = entries.find(item => item.id === slug);
+  if (!entry) {
+    // Sveltia retains the original PR branch after a rename. Only trust a
+    // single changed entry that actually has a page in this build.
+    const change = spawnSync('git', [
+      'diff-tree', '-r', '--no-commit-id', '--no-renames', '--name-only', '--diff-filter=AM',
+      'HEAD', '--', `src/content/${section}/`,
+    ], { encoding: 'utf8' });
+    if (change.status === 0) {
+      const files = new Set(change.stdout.trim().split('\\n'));
+      const changed = entries.filter(item => item.filePath && files.has(item.filePath));
+      if (changed.length === 1) entry = changed[0];
+    }
+  }
+  if (entry) previewPath = `/${section === 'courses' ? 'learning/courses' : section}/${entry.id}`;
+}
 const recent = posts.slice(0, 5);
 const featured = (selection?.data.featuredPosts ?? [])
   .map(slug => posts.find(({ collection, id }, index) => index >= recent.length && collection === 'blog' && id === slug))
@@ -19,6 +43,14 @@ const notebook = [
 ];
 ---
 <PageLayout seo={writingSEO('/', 'Nirjan Khadka | Senior Software Engineer — Backend & Full Stack', 'Software engineer in Nepal. Writing about backend services, the web, self-hosting and what I learn along the way.')}>
+  {previewPath && (
+    <script is:inline data-entry={previewPath}>
+      // Only on arrival, not when the reader navigates Home inside the preview.
+      if (document.readyState === 'loading' && !location.hash && !document.referrer.startsWith(location.origin + '/')) {
+        location.replace(document.currentScript.dataset.entry);
+      }
+    </script>
+  )}
   <div class="hero">
     <div>
       <p class="location"><Icon name="mdi:map-marker-outline" aria-hidden="true" /> Nepal <span>/</span> UTC +05:45</p>
